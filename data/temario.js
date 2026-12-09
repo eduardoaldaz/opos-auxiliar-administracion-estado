@@ -23,6 +23,14 @@ import t17 from './temas/t17.js';
 import t18 from './temas/t18.js';
 import t19 from './temas/t19.js';
 import t20 from './temas/t20.js';
+import t21 from './temas/t21.js';
+import t22 from './temas/t22.js';
+import t23 from './temas/t23.js';
+import t24 from './temas/t24.js';
+import t25 from './temas/t25.js';
+import t26 from './temas/t26.js';
+import t27 from './temas/t27.js';
+import t28 from './temas/t28.js';
 
 export const BLOQUES = [
   { id: 1, nombre: 'Bloque I. Organización pública' },
@@ -70,7 +78,7 @@ export const EXAMEN = {
 };
 
 const CONTENIDO = {
-  1: t01, 2: t02, 3: t03, 4: t04, 5: t05, 6: t06, 7: t07, 8: t08, 9: t09, 10: t10, 11: t11, 12: t12, 13: t13, 14: t14, 15: t15, 16: t16, 17: t17, 18: t18, 19: t19, 20: t20,
+  1: t01, 2: t02, 3: t03, 4: t04, 5: t05, 6: t06, 7: t07, 8: t08, 9: t09, 10: t10, 11: t11, 12: t12, 13: t13, 14: t14, 15: t15, 16: t16, 17: t17, 18: t18, 19: t19, 20: t20, 21: t21, 22: t22, 23: t23, 24: t24, 25: t25, 26: t26, 27: t27, 28: t28,
 };
 
 export function tema(id) {

@@ -98,10 +98,10 @@ function prepararPregunta(p) {
   return { ...p, o: orden.map((i) => p.o[i]), c: orden.indexOf(p.c) };
 }
 
-function iniciarTest({ titulo, items, modo = 'practica', minutos = 0, tipo = 'test', enRepaso = false }) {
+function iniciarTest({ titulo, items, modo = 'practica', minutos = 0, tipo = 'test', enRepaso = false, corte = 0 }) {
   if (!items.length) return toast('No hay preguntas disponibles todavía');
   sesion = {
-    titulo, modo, tipo, enRepaso,
+    titulo, modo, tipo, enRepaso, corte,
     items: items.map(prepararPregunta),
     resp: items.map(() => null),
     revelada: items.map(() => false),
@@ -311,14 +311,32 @@ views.tema = (id, tab = 'esquema') => {
 
 function simulacro() {
   const { bloqueI, psico: nPsico } = EXAMEN.parte1;
-  const preguntas = shuffle(todasPreguntas().filter((p) => tema(p.tema).bloque === 1)).slice(0, bloqueI);
-  const psico = generar(nPsico);
+  const delBloque = (b, n) => shuffle(todasPreguntas().filter((p) => tema(p.tema).bloque === b)).slice(0, n);
+  const parte1 = [...delBloque(1, bloqueI), ...generar(nPsico)];
+  const parte2 = delBloque(2, EXAMEN.parte2.bloqueII);
   iniciarTest({
-    titulo: 'Simulacro 1ª parte',
-    items: [...preguntas, ...psico],
+    titulo: 'Simulacro completo',
+    items: [...parte1, ...parte2],
     modo: 'examen',
-    minutos: Math.round((EXAMEN.minutos * (bloqueI + nPsico)) / (bloqueI + nPsico + EXAMEN.parte2.bloqueII)),
+    minutos: EXAMEN.minutos,
     tipo: 'simulacro',
+    corte: parte1.length,
+  });
+}
+
+// Puntuación por partes como en el examen: aciertos − fallos/3, escalada a 50 puntos por parte.
+function puntuarPartes(r) {
+  const tramos = [[0, r.corte, EXAMEN.parte1], [r.corte, r.items.length, EXAMEN.parte2]];
+  return tramos.map(([a, b, cfg], k) => {
+    let ok = 0, ko = 0;
+    for (let i = a; i < b; i++) {
+      if (r.resp[i] === null) continue;
+      if (r.resp[i] === r.items[i].c) ok++; else ko++;
+    }
+    const n = b - a;
+    const directa = Math.max(0, ok - ko * EXAMEN.penalizacion);
+    const puntos = n ? (directa / n) * cfg.sobre : 0;
+    return { nombre: k === 0 ? '1ª parte · Bloque I + psicotécnicos' : '2ª parte · Bloque II', n, ok, ko, directa, puntos, sobre: cfg.sobre, minimo: cfg.minimo };
   });
 }
 
@@ -363,7 +381,7 @@ views.practicar = () => {
     <div class="desk-3 grid">
       <button class="card accent" style="text-align:left;cursor:pointer" data-act="simulacro">
         <b style="font-size:1.05rem">Simulacro de examen</b><br>
-        <span class="muted small">Como el examen real: 30 de temario + 30 psicotécnicos · 60 min · los fallos restan 1/3</span>
+        <span class="muted small">Como el examen real: 30 de Bloque I + 30 psicotécnicos + 50 de Bloque II · 110 min · los fallos restan 1/3</span>
       </button>
       <button class="card" style="text-align:left;cursor:pointer" data-act="rapido">
         <b style="font-size:1.05rem">Test rápido</b><br><span class="muted small">10 preguntas al azar de ${total}</span>
@@ -541,7 +559,7 @@ views.resultado = (filtro) => {
 
   actions = {
     filtro: (el) => (location.hash = `#/resultado/${el.dataset.f}`),
-    repetir: () => iniciarTest({ titulo: r.titulo, items: r.items.map((it) => ({ ...it })), modo: r.modo, minutos: r.limite / 60, tipo: r.tipo }),
+    repetir: () => iniciarTest({ titulo: r.titulo, items: r.items.map((it) => ({ ...it })), modo: r.modo, minutos: r.limite / 60, tipo: r.tipo, corte: r.corte }),
     fallos: () => iniciarTest({ titulo: 'Repaso de fallos', items: shuffle(idsFallos()).slice(0, 25), enRepaso: true, tipo: 'repaso' }),
   };
 
@@ -554,7 +572,11 @@ views.resultado = (filtro) => {
       <p class="muted small">${esc(r.titulo)}</p>
       <div class="stat" style="margin-top:8px">${fmtNota(r.nota)}</div>
       <p class="muted small">sobre 10${pen ? ` · cada fallo resta ${pen === 1 / 3 ? '1/3' : pen === 0.25 ? '1/4' : pen === 0.5 ? '1/2' : pen} de acierto` : ''}</p>
-      <p class="small muted" style="margin-top:6px">Puntuación directa: ${r.ok} − ${r.ko} × ${pen === 1 / 3 ? '1/3' : pen} = <b>${fmtNota(Math.max(0, r.ok - r.ko * pen))}</b> de ${r.n}${r.tipo === 'simulacro' ? ` · ≈ ${fmtNota(r.nota * 5)} de 50, orientativo: el tribunal fija el mínimo real (nunca menos del 30 % de la directa máxima)` : ''}</p>
+      <p class="small muted" style="margin-top:6px">Puntuación directa: ${r.ok} − ${r.ko} × ${pen === 1 / 3 ? '1/3' : pen} = <b>${fmtNota(Math.max(0, r.ok - r.ko * pen))}</b> de ${r.n}</p>
+      ${r.tipo === 'simulacro' && r.corte ? `<div class="stack-sm" style="margin-top:10px;text-align:left">${puntuarPartes(r).map((p) => `
+        <p class="small"><b>${p.nombre}</b>: ${p.ok} aciertos, ${p.ko} fallos de ${p.n} → <b style="color:var(--${p.puntos >= p.minimo ? 'ok' : 'ko'})">${fmtNota(p.puntos)} de ${p.sobre}</b></p>`).join('')}
+        <p class="small muted">Cada parte se puntúa por separado. El 25 de 50 es una referencia orientativa: el tribunal fija la nota mínima real de cada parte.</p>
+      </div>` : ''}
       <p style="margin-top:10px;font-weight:600">${msg}</p>
     </div>
     <div class="grid stats4">
