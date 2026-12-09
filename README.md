@@ -1,6 +1,10 @@
 # Opos Mercy
 
-App de estudio para las oposiciones de Mercy (Auxiliar Administrativo del Estado, pendiente de confirmar).
+App de estudio para las oposiciones de Mercy: **Cuerpo General Auxiliar de la Administración del Estado, ingreso libre** (Resolución de 24/11/2026, BOE 26/11/2026, Anexo I). Publicada en https://opos.servisdigital.com
+
+Examen (ejercicio único, 110 min, cada fallo resta 1/3, los blancos no restan):
+- 1ª parte: 30 preguntas del Bloque I + 30 psicotécnicos. De 0 a 50 puntos; mínimo 25.
+- 2ª parte: 50 preguntas del Bloque II (Windows 11 y Microsoft 365). De 0 a 50 puntos; mínimo 25.
 Web estática, sin servidor ni dependencias: HTML, CSS y JavaScript. Se instala en el móvil desde el navegador («Añadir a pantalla de inicio») y funciona sin conexión.
 
 ## Probarla en local
@@ -49,10 +53,8 @@ Comprobación rápida de formato: `node` sobre los datos (ver historial) o abrir
 
 Igual que el resto de subdominios de servisdigital.com: GitHub Pages + archivo `CNAME` + registro DNS en Namecheap.
 
-1. Crear el repositorio en GitHub y subir esta carpeta a `main`.
-2. Añadir el archivo `CNAME` con el subdominio (p. ej. `opos.servisdigital.com`).
-3. GitHub → Settings → Pages → Deploy from branch `main` / root. Activar HTTPS.
-4. Namecheap → servisdigital.com → Advanced DNS → registro `CNAME` con el nombre del subdominio apuntando a `eduardoaldaz.github.io`.
-5. Al publicar cambios, subir `VERSION` en `sw.js` para que los móviles cojan la versión nueva.
+Repositorio: https://github.com/eduardoaldaz/opos-mercy (GitHub Pages desde `main`, raíz). Dominio en `CNAME`; DNS en Namecheap apuntando a `eduardoaldaz.github.io`.
+
+Publicar cambios: `git push` a `main`. Sube antes `VERSION` en `sw.js` para que los móviles cojan la versión nueva.
 
 La web lleva `noindex` y `robots.txt` para que no aparezca en Google.

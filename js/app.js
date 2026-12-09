@@ -1,7 +1,7 @@
 // Opos Mercy — app de estudio. Sin dependencias: rutas por hash y pantallas como funciones.
 
 import * as S from './store.js';
-import { TEMAS, BLOQUES, tema, todos, todasPreguntas, todasClaves } from '../data/temario.js';
+import { BLOQUES, EXAMEN, tema, todos, todasPreguntas, todasClaves } from '../data/temario.js';
 import { TIPOS, generar } from './psico.js';
 
 const app = document.getElementById('app');
@@ -239,7 +239,7 @@ views.temario = () => {
           ${lista.map((t) => {
             const d = dominioTema(t);
             return `<li><a class="list-item" href="#/tema/${t.id}">
-              <span class="num ${t.listo ? 'ready' : ''}">${t.id}</span>
+              <span class="num ${t.listo ? 'ready' : ''}">${t.num || t.id}</span>
               <span class="grow">
                 <span style="display:block;font-weight:600">${esc(t.titulo)}</span>
                 ${t.listo
@@ -295,8 +295,9 @@ views.tema = (id, tab = 'esquema') => {
   <div class="stack">
     <a class="back" href="#/temario">‹ Temario</a>
     <header class="stack-sm">
-      <span class="tag">Tema ${t.id}</span>
+      <span class="tag">${t.bloque === 2 ? `Bloque II · Tema ${t.num}` : `Bloque I · Tema ${t.id}`}</span>
       <h1>${esc(t.titulo)}</h1>
+      ${t.desc ? `<p class="muted">${esc(t.desc)}</p>` : ''}
       ${t.listo ? `<p class="muted small">${t.preguntas.length} preguntas · ${t.claves.length} datos clave · dominio ${d.dominio}%</p>` : ''}
     </header>
     ${t.listo ? `<div class="tabs" role="tablist">
@@ -307,13 +308,14 @@ views.tema = (id, tab = 'esquema') => {
 };
 
 function simulacro() {
-  const preguntas = shuffle(todasPreguntas()).slice(0, 30);
-  const psico = generar(30);
+  const { bloqueI, psico: nPsico } = EXAMEN.parte1;
+  const preguntas = shuffle(todasPreguntas().filter((p) => tema(p.tema).bloque === 1)).slice(0, bloqueI);
+  const psico = generar(nPsico);
   iniciarTest({
     titulo: 'Simulacro 1ª parte',
     items: [...preguntas, ...psico],
     modo: 'examen',
-    minutos: 50,
+    minutos: Math.round((EXAMEN.minutos * (bloqueI + nPsico)) / (bloqueI + nPsico + EXAMEN.parte2.bloqueII)),
     tipo: 'simulacro',
   });
 }
@@ -359,7 +361,7 @@ views.practicar = () => {
     <div class="desk-3 grid">
       <button class="card accent" style="text-align:left;cursor:pointer" data-act="simulacro">
         <b style="font-size:1.05rem">Simulacro de examen</b><br>
-        <span class="muted small">30 de temario + 30 psicotécnicos · 50 min · los fallos restan</span>
+        <span class="muted small">Como el examen real: 30 de temario + 30 psicotécnicos · 60 min · los fallos restan 1/3</span>
       </button>
       <button class="card" style="text-align:left;cursor:pointer" data-act="rapido">
         <b style="font-size:1.05rem">Test rápido</b><br><span class="muted small">10 preguntas al azar de ${total}</span>
@@ -550,6 +552,7 @@ views.resultado = (filtro) => {
       <p class="muted small">${esc(r.titulo)}</p>
       <div class="stat" style="margin-top:8px">${fmtNota(r.nota)}</div>
       <p class="muted small">sobre 10${pen ? ` · cada fallo resta ${pen === 1 / 3 ? '1/3' : pen === 0.25 ? '1/4' : pen === 0.5 ? '1/2' : pen} de acierto` : ''}</p>
+      <p class="small muted" style="margin-top:6px">Puntuación directa: ${r.ok} − ${r.ko} × ${pen === 1 / 3 ? '1/3' : pen} = <b>${fmtNota(Math.max(0, r.ok - r.ko * pen))}</b> de ${r.n}${r.tipo === 'simulacro' ? ` · ≈ ${fmtNota(r.nota * 5)} de 50, orientativo: el tribunal fija el mínimo real (nunca menos del 30 % de la directa máxima)` : ''}</p>
       <p style="margin-top:10px;font-weight:600">${msg}</p>
     </div>
     <div class="grid stats4">
