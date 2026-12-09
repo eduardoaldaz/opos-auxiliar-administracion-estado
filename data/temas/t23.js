@@ -43,6 +43,17 @@ export default {
       <li><b>Monitor de recursos</b>, <b>Visor de eventos</b> (registros del sistema) y <b>Restaurar sistema</b> (volver a un punto de restauración).</li>
     </ul></li>
 </ul>
+<h3>Detalles que caen en el examen</h3>
+<ul>
+  <li>Al abrir el Explorador de Windows 11 aparece <b>Inicio</b>: Acceso rápido (carpetas ancladas y frecuentes), Favoritos y Recientes.</li>
+  <li>Atajos: <b>Alt+Flecha izquierda</b> carpeta anterior · <b>Alt+Flecha derecha</b> siguiente · <b>Alt+D</b> o <b>Ctrl+L</b> barra de direcciones · <b>Ctrl+E</b> o <b>Ctrl+F</b> cuadro de búsqueda · <b>Alt+Mayús+P</b> panel de detalles · <b>Ctrl+rueda del ratón</b> tamaño de los iconos · <b>Ctrl+A</b> seleccionar todo.</li>
+  <li>Selección: <b>Ctrl+clic</b> elementos sueltos; <b>Mayús+clic</b> un rango seguido.</li>
+  <li><b>Ver › Mostrar</b>: Extensiones de nombre de archivo y Elementos ocultos. <b>Opciones de carpeta › Ver › Aplicar a las carpetas</b>: usa la vista actual en todas las carpetas del mismo tipo.</li>
+  <li><b>Propiedades › General</b>: atributos Solo lectura y Oculto. <b>Propiedades › Seguridad</b>: permisos.</li>
+  <li><b>Indexar</b> archivos hace que la búsqueda sea mucho más rápida. <b>Abrir con › Elegir otra aplicación</b>: abrir un archivo con un programa distinto del predeterminado.</li>
+  <li>Lo que se borra en una <b>unidad de red</b> o en una <b>memoria USB</b> no pasa por la Papelera: se elimina definitivamente.</li>
+  <li>Ruta de red (UNC): <b>\\\\servidor\\carpeta</b>.</li>
+</ul>
 `,
   claves: [
     { f: 'Crear una carpeta nueva en el Explorador', b: 'Ctrl+Mayús+N', r: 'Atajos de Windows (Microsoft)' },
@@ -57,6 +68,11 @@ export default {
     { f: 'Comodín * en una búsqueda', b: 'Sustituye a cualquier número de caracteres', r: 'Windows 11' },
     { f: '«Este equipo»', b: 'Muestra las unidades de almacenamiento y las carpetas del usuario', r: 'Windows 11' },
     { f: 'Herramienta para volver a un estado anterior del sistema', b: 'Restaurar sistema (puntos de restauración)', r: 'Windows 11' },
+    { f: 'Alt+Flecha izquierda en el Explorador', b: 'Vuelve a la carpeta anterior (Alt+Flecha derecha: siguiente; Alt+Flecha arriba: carpeta superior)', r: 'Atajos de Windows (Microsoft)' },
+    { f: 'Alt+D en el Explorador', b: 'Selecciona la barra de direcciones', r: 'Atajos de Windows (Microsoft)' },
+    { f: 'Ctrl+clic y Mayús+clic', b: 'Ctrl+clic: elementos sueltos. Mayús+clic: un rango seguido', r: 'Windows 11' },
+    { f: 'Borrar en una unidad de red o un USB', b: 'No va a la Papelera: se elimina definitivamente', r: 'Windows 11' },
+    { f: 'Ruta UNC', b: '\\\\servidor\\recurso compartido', r: 'Windows 11' },
   ],
   preguntas: [
     { q: 'En el Explorador de archivos, para crear una carpeta nueva se pulsa:', o: ['Ctrl+N', 'Ctrl+Mayús+N', 'Alt+N', 'F7'], c: 1, e: 'Ctrl+Mayús+N crea una carpeta nueva.', r: 'Atajos de Windows (Microsoft)' },
@@ -77,5 +93,20 @@ export default {
     { q: 'La herramienta de Windows que permite volver a un estado anterior del sistema mediante puntos de restauración es:', o: ['Visor de eventos', 'Restaurar sistema', 'Liberador de espacio en disco', 'Monitor de recursos'], c: 1, e: 'Restaurar sistema devuelve la configuración del sistema a un punto de restauración, sin afectar a los documentos personales.', r: 'Windows 11' },
     { q: 'El accesorio de Windows para editar texto plano sin formato (.txt) es:', o: ['Paint', 'Bloc de notas', 'Recortes', 'Calculadora'], c: 1, e: 'El Bloc de notas trabaja con texto sin formato.', r: 'Windows 11' },
     { q: 'La herramienta que elimina archivos temporales y otros innecesarios para ganar espacio es:', o: ['Liberador de espacio en disco', 'Visor de eventos', 'Restaurar sistema', 'Paint'], c: 0, e: 'El Liberador de espacio en disco (y el Sensor de almacenamiento de Configuración) borra archivos temporales e innecesarios.', r: 'Windows 11' },
+    { q: 'En el Explorador de archivos, Alt+Flecha izquierda sirve para:', o: ['Ir a la carpeta superior', 'Volver a la carpeta anterior', 'Cerrar la ventana', 'Cambiar de pestaña'], c: 1, e: 'Alt+Flecha izquierda equivale al botón Atrás; Alt+Flecha arriba sube a la carpeta superior.', r: 'Atajos de Windows (Microsoft)' },
+    { q: 'En el Explorador, Alt+D:', o: ['Duplica el archivo', 'Selecciona la barra de direcciones', 'Muestra el escritorio', 'Abre el panel de detalles'], c: 1, e: 'Alt+D (o Ctrl+L) selecciona la barra de direcciones.', r: 'Atajos de Windows (Microsoft)' },
+    { q: 'Para ir directamente al cuadro de búsqueda del Explorador se pulsa:', o: ['Ctrl+E', 'Ctrl+B', 'Alt+B', 'F5'], c: 0, e: 'Ctrl+E o Ctrl+F llevan al cuadro de búsqueda. F5 actualiza.', r: 'Atajos de Windows (Microsoft)' },
+    { q: 'Para seleccionar varios archivos que no están seguidos se hace clic en cada uno manteniendo pulsada la tecla:', o: ['Mayús', 'Ctrl', 'Alt', 'Tab'], c: 1, e: 'Ctrl+clic añade elementos sueltos; Mayús+clic selecciona un rango seguido.', r: 'Windows 11' },
+    { q: 'Al abrir el Explorador de archivos de Windows 11 se muestra por defecto:', o: ['Este equipo', 'Inicio, con Acceso rápido, Favoritos y Recientes', 'La carpeta Documentos', 'La Papelera de reciclaje'], c: 1, e: 'La página Inicio reúne las carpetas de Acceso rápido, los favoritos y los archivos recientes.', r: 'Windows 11' },
+    { q: 'Para ver las extensiones de los archivos (.docx, .pdf…) en el Explorador de Windows 11 se usa:', o: ['Ver › Mostrar › Extensiones de nombre de archivo', 'Ordenar › Por tipo', 'Propiedades › General', 'Clic derecho › Cambiar nombre'], c: 0, e: 'En el menú Ver, Mostrar, se activan las extensiones y los elementos ocultos.', r: 'Windows 11' },
+    { q: 'Si se configura la vista de la carpeta Descargas y en Opciones de carpeta se pulsa «Aplicar a las carpetas»:', o: ['Se aplica solo a Descargas', 'Todas las carpetas del mismo tipo adoptan esa vista', 'Se borra la configuración de todas las carpetas', 'Se aplica a las carpetas de red'], c: 1, e: 'La vista actual se aplica a todas las carpetas optimizadas para el mismo tipo de contenido.', r: 'Windows 11' },
+    { q: 'Los atributos «Solo lectura» y «Oculto» de un archivo se cambian en:', o: ['Propiedades › pestaña General', 'Propiedades › pestaña Seguridad', 'Ver › Mostrar', 'El Administrador de tareas'], c: 0, e: 'En la pestaña General de Propiedades están los atributos; en Seguridad, los permisos.', r: 'Windows 11' },
+    { q: 'La utilidad principal de indexar los archivos en Windows es:', o: ['Comprimirlos', 'Hacer las búsquedas mucho más rápidas', 'Cifrarlos', 'Hacer copia de seguridad'], c: 1, e: 'El índice guarda información de los archivos para encontrarlos sin recorrer todo el disco.', r: 'Windows 11' },
+    { q: 'Para abrir un archivo con un programa distinto del predeterminado se hace clic derecho y se elige:', o: ['Abrir con › Elegir otra aplicación', 'Propiedades › Seguridad', 'Enviar a › Escritorio', 'Cambiar nombre'], c: 0, e: 'Abrir con permite elegir otra aplicación y, si se quiere, dejarla como predeterminada.', r: 'Windows 11' },
+    { q: 'Si se elimina un archivo de una memoria USB:', o: ['Va a la Papelera del equipo', 'Se elimina definitivamente, sin pasar por la Papelera', 'Se mueve a Documentos', 'Queda oculto en la memoria'], c: 1, e: 'Lo borrado en unidades extraíbles y en unidades de red no pasa por la Papelera.', r: 'Windows 11' },
+    { q: 'Una ruta de red con formato UNC tiene la forma:', o: ['C:\\Usuarios\\Ana', '\\\\servidor\\carpeta', 'https://servidor/carpeta', 'servidor:/carpeta'], c: 1, e: 'UNC: dos barras invertidas, el nombre del equipo y el recurso compartido.', r: 'Windows 11' },
+    { q: 'Alt+Mayús+P en el Explorador de Windows 11:', o: ['Imprime el archivo', 'Muestra u oculta el panel de detalles', 'Abre Propiedades', 'Fija el archivo en Inicio'], c: 1, e: 'Alt+P muestra el panel de vista previa y Alt+Mayús+P, el de detalles.', r: 'Atajos de Windows (Microsoft)' },
+    { q: 'Mantener pulsado Ctrl mientras se gira la rueda del ratón en el Explorador:', o: ['Cambia el tamaño de los iconos y la vista', 'Desplaza más rápido', 'Selecciona archivos', 'Hace zoom en la vista previa del PDF'], c: 0, e: 'Ctrl+rueda va pasando por las vistas: iconos grandes, medianos, lista, detalles…', r: 'Windows 11' },
+    { q: 'Para seleccionar todos los elementos de una carpeta se pulsa:', o: ['Ctrl+A', 'Ctrl+T', 'Ctrl+S', 'Alt+A'], c: 0, e: 'Ctrl+A selecciona todo en el Explorador.', r: 'Atajos de Windows (Microsoft)' },
   ],
 };

@@ -42,6 +42,16 @@ export default {
     </ul>
     Exige además <b>alfabetización en IA</b> al personal que la usa. En España, la autoridad de supervisión es la <b>AESIA</b> (Agencia Española de Supervisión de la Inteligencia Artificial).</li>
 </ul>
+<h3>Detalles que caen en el examen</h3>
+<ul>
+  <li>Protocolos: <b>HTTP/HTTPS</b> (web), <b>FTP</b> (transferir archivos), <b>SMTP</b> (enviar correo), <b>IMAP/POP3</b> (recibir), <b>DNS</b> (nombres a IP), <b>DHCP</b> (asigna IP automáticamente), <b>S/MIME</b> (firma y cifra correos).</li>
+  <li><b>IPv4</b>: 32 bits, cuatro números de 0 a 255 separados por puntos. <b>IPv6</b>: 128 bits. <b>Puerta de enlace</b>: el router que conecta la red local con el exterior. <b>VPN</b>: conexión segura (cifrada) entre redes a través de Internet.</li>
+  <li><b>Nube</b>: IaaS (infraestructura), PaaS (plataforma), <b>SaaS</b> (software como servicio, por ejemplo correo web).</li>
+  <li><b>CMS</b> (gestores de contenidos): WordPress, Drupal, Joomla. <b>Servidores web</b>: Apache, Nginx, IIS. <b>HTML</b>: lenguaje de marcado de las páginas; <b>CSS</b>: estilo; <b>JavaScript</b>: lenguaje que ejecutan los navegadores.</li>
+  <li><b>URL</b>: protocolo + dominio + ruta (https://www.boe.es/buscar). Los dominios <b>.es</b> los gestiona <b>Red.es</b>.</li>
+  <li><b>W3C</b>: estándares web; <b>WCAG</b>: pautas de accesibilidad del contenido web. <b>SEO</b>: mejorar la posición en los buscadores.</li>
+  <li><b>IA generativa</b>: crea contenido nuevo (texto, imágenes, audio). <b>Prompt</b>: la instrucción que se le da. <b>LLM</b>: modelo de lenguaje de gran tamaño. ChatGPT es de <b>OpenAI</b>; Copilot, de Microsoft; Gemini, de Google.</li>
+</ul>
 `,
   claves: [
     { f: 'Origen de Internet', b: 'ARPANET (1969), red del Departamento de Defensa de EE. UU.', r: 'Internet' },
@@ -57,6 +67,11 @@ export default {
     { f: 'Reglamento europeo de IA', b: 'Reglamento (UE) 2024/1689, con enfoque basado en niveles de riesgo', r: 'Reglamento (UE) 2024/1689' },
     { f: 'Ejemplo de IA de riesgo inaceptable (prohibida)', b: 'La puntuación social de personas', r: 'Reglamento (UE) 2024/1689' },
     { f: 'Autoridad española de supervisión de la IA', b: 'AESIA', r: 'Asistentes de IA' },
+    { f: 'DHCP', b: 'Asigna automáticamente direcciones IP a los dispositivos que se conectan a la red', r: 'Redes' },
+    { f: 'VPN', b: 'Conexión segura y cifrada entre redes usando Internet', r: 'Redes' },
+    { f: 'IaaS / PaaS / SaaS', b: 'Infraestructura / plataforma / software como servicio', r: 'Nube' },
+    { f: 'Dirección IPv4', b: '32 bits: cuatro números de 0 a 255 separados por puntos', r: 'Redes' },
+    { f: 'Prompt', b: 'La instrucción o pregunta que se da a un sistema de IA generativa', r: 'IA' },
   ],
   preguntas: [
     { q: 'El antecedente de Internet, creado en 1969 en Estados Unidos, fue:', o: ['ARPANET', 'Ethernet', 'la World Wide Web', 'Usenet'], c: 0, e: 'ARPANET, financiada por el Departamento de Defensa de EE. UU., es el origen de Internet.', r: 'Internet' },
@@ -77,5 +92,21 @@ export default {
     { q: 'El Reglamento europeo de IA clasifica los sistemas de IA según:', o: ['Su precio', 'Su nivel de riesgo', 'El país de origen', 'El número de usuarios'], c: 1, e: 'Enfoque basado en el riesgo: inaceptable (prohibido), alto, limitado (transparencia) y mínimo.', r: 'Reglamento (UE) 2024/1689' },
     { q: 'Según el Reglamento europeo de IA, un sistema de puntuación social de las personas es un sistema de riesgo:', o: ['Mínimo', 'Limitado', 'Alto', 'Inaceptable (prohibido)'], c: 3, e: 'Las prácticas de puntuación social figuran entre las prácticas de IA prohibidas.', r: 'Reglamento (UE) 2024/1689' },
     { q: 'La obligación de informar a una persona de que está interactuando con un sistema de IA (por ejemplo, un chatbot) es una obligación de:', o: ['Transparencia', 'Confidencialidad', 'Disponibilidad', 'Integridad'], c: 0, e: 'Los sistemas de riesgo limitado tienen obligaciones de transparencia: avisar de la interacción con una IA y marcar el contenido generado.', r: 'Reglamento (UE) 2024/1689' },
+    { q: 'La función principal de un servidor DHCP en una red local es:', o: ['Traducir nombres de dominio', 'Asignar automáticamente direcciones IP a los dispositivos que se conectan', 'Filtrar el correo no deseado', 'Alojar páginas web'], c: 1, e: 'DHCP reparte las direcciones IP (y la puerta de enlace y el DNS) sin configurarlas a mano.', r: 'Redes' },
+    { q: 'La conexión segura y cifrada entre redes que usa Internet como medio, por ejemplo para teletrabajar, es una:', o: ['LAN', 'VPN', 'WAN pública', 'DMZ'], c: 1, e: 'VPN: red privada virtual.', r: 'Redes' },
+    { q: 'El protocolo que se usa para transferir archivos entre equipos es:', o: ['FTP', 'SMTP', 'DNS', 'ARP'], c: 0, e: 'FTP: File Transfer Protocol (su versión segura es SFTP o FTPS).', r: 'Redes' },
+    { q: 'Una dirección IPv4 está formada por:', o: ['Seis grupos de letras', 'Cuatro números del 0 al 255 separados por puntos (32 bits)', 'Ocho grupos hexadecimales (128 bits)', 'El nombre del equipo'], c: 1, e: 'Ejemplo: 192.168.1.10. IPv6 usa 128 bits en grupos hexadecimales.', r: 'Redes' },
+    { q: 'El dispositivo que conecta la red local con Internet y que figura en la configuración como «puerta de enlace» es:', o: ['El switch', 'El router', 'El repetidor wifi', 'El servidor de impresión'], c: 1, e: 'El router encamina el tráfico entre la red local y el exterior.', r: 'Redes' },
+    { q: 'El modelo de nube en el que se usa una aplicación completa a través de Internet sin instalarla (por ejemplo, un correo web) es:', o: ['IaaS', 'PaaS', 'SaaS', 'On-premise'], c: 2, e: 'SaaS: software como servicio. IaaS ofrece infraestructura y PaaS una plataforma para desarrollar.', r: 'Nube' },
+    { q: '¿Cuál de los siguientes es un sistema de gestión de contenidos (CMS)?', o: ['WordPress', 'Apache', 'Firefox', 'MySQL'], c: 0, e: 'WordPress, Drupal y Joomla son CMS. Apache es un servidor web; Firefox, un navegador; MySQL, una base de datos.', r: 'Internet' },
+    { q: '¿Cuál de los siguientes es un software de servidor web?', o: ['Nginx', 'Thunderbird', 'Outlook', 'Edge'], c: 0, e: 'Apache, Nginx e IIS son servidores web.', r: 'Internet' },
+    { q: 'El lenguaje de programación que interpretan directamente los navegadores web es:', o: ['COBOL', 'JavaScript', 'C++', 'SQL'], c: 1, e: 'JavaScript se ejecuta en el navegador; HTML (marcado) y CSS (estilo) no son lenguajes de programación.', r: 'Internet' },
+    { q: 'En la dirección https://www.boe.es/buscar, «www.boe.es» es:', o: ['El protocolo', 'El nombre de dominio (del servidor)', 'La ruta del recurso', 'El puerto'], c: 1, e: 'https es el protocolo y /buscar la ruta.', r: 'Internet' },
+    { q: 'Los nombres de dominio .es los gestiona:', o: ['La AEPD', 'Red.es', 'El Ministerio del Interior', 'ICANN directamente'], c: 1, e: 'Red.es, entidad pública empresarial, es la autoridad de asignación de los dominios .es.', r: 'Internet' },
+    { q: 'Las pautas internacionales de accesibilidad para el contenido web, elaboradas por el W3C, se conocen como:', o: ['WCAG', 'SEO', 'GDPR', 'ISO 9001'], c: 0, e: 'WCAG: Web Content Accessibility Guidelines.', r: 'Internet' },
+    { q: 'El estándar que permite firmar digitalmente y cifrar mensajes de correo electrónico es:', o: ['S/MIME', 'FTP', 'DHCP', 'HTML'], c: 0, e: 'S/MIME usa certificados para firmar y cifrar correos.', r: 'Internet' },
+    { q: 'La capacidad de un sistema de IA para crear contenido nuevo (texto, imágenes, audio) a partir de instrucciones se llama:', o: ['IA generativa', 'IA simbólica', 'Minería de datos', 'Robótica'], c: 0, e: 'La IA generativa produce contenido nuevo a partir de lo aprendido.', r: 'IA' },
+    { q: 'En un asistente de IA, el «prompt» es:', o: ['La respuesta del sistema', 'La instrucción o pregunta que escribe el usuario', 'El servidor donde se ejecuta', 'Un tipo de virus'], c: 1, e: 'Un buen prompt da contexto, objetivo y formato de la respuesta.', r: 'IA' },
+    { q: 'La empresa que desarrolla ChatGPT es:', o: ['Google', 'OpenAI', 'Meta', 'Apple'], c: 1, e: 'ChatGPT es de OpenAI; Gemini, de Google; Copilot, de Microsoft.', r: 'IA' },
   ],
 };

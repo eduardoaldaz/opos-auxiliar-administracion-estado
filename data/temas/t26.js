@@ -51,6 +51,18 @@ export default {
   <li><b>Formularios</b>: vistas Formulario, <b>Presentación</b> y Diseño. Sus controles pueden ser <b>dependientes</b> (de un campo), <b>independientes</b> o <b>calculados</b>. Puede haber <b>subformularios</b>.</li>
   <li><b>Informes</b>: vistas Informe, <b>Vista preliminar</b>, Presentación y Diseño. Secciones: encabezado y pie de informe, encabezado y pie de página, encabezados de grupo y <b>Detalle</b>.</li>
 </ul>
+<h3>Detalles que caen en el examen</h3>
+<ul>
+  <li>Límites: nombre de un objeto o campo, hasta <b>64 caracteres</b>; Texto corto, <b>255</b>; campo <b>Datos adjuntos</b>, hasta <b>2 GB</b>; base de datos, 2 GB.</li>
+  <li>Tipos de datos: Texto corto, <b>Texto largo</b> (más de 255 caracteres), Número, Gran número, Fecha/Hora, Moneda, Autonumeración, Sí/No, Objeto OLE, Hipervínculo, Datos adjuntos, <b>Calculado</b> (su valor sale de una <b>expresión</b> del Generador de expresiones) y Asistente para búsquedas.</li>
+  <li>Tamaño del campo Número: <b>Byte</b> (0 a 255), <b>Entero</b> (−32.768 a 32.767), <b>Entero largo</b> (el predeterminado), Simple, Doble, Decimal.</li>
+  <li>Propiedades de campo: <b>Regla de validación</b> y su <b>Texto de validación</b> (el mensaje si no se cumple), Valor predeterminado, Requerido, Indexado, Máscara de entrada, Formato.</li>
+  <li>Comodines: <b>*</b> cualquier número de caracteres, <b>?</b> un carácter, <b>#</b> un dígito. Rangos: <b>Entre … Y …</b>. Fechas entre almohadillas: #01/01/2026#.</li>
+  <li>Consultas: de selección, de <b>totales</b> (Σ), de <b>referencias cruzadas</b> (resume en filas y columnas), de parámetros, de acción (creación de tabla, datos anexados, actualización, eliminación) y de <b>unión</b> (junta los resultados de varias consultas; se escribe en vista SQL). <b>SQL</b>: lenguaje de consulta estructurado.</li>
+  <li>Combinaciones: <b>interna</b> (solo registros con coincidencia en las dos tablas) y <b>externa</b> izquierda o derecha (todos los de una tabla y los coincidentes de la otra).</li>
+  <li>Vistas de un formulario: <b>Formulario</b> (trabajar con los datos), <b>Presentación</b> (cambiar el diseño viendo los datos) y <b>Diseño</b>. Formulario <b>dividido</b>: vista Formulario y Hoja de datos a la vez.</li>
+  <li><b>Clave externa</b>: campo que apunta a la clave principal de otra tabla. <b>Compactar y reparar</b>: reduce el tamaño del archivo y corrige errores. <b>Macros</b> automatizan acciones; los <b>módulos</b> contienen código VBA.</li>
+</ul>
 `,
   claves: [
     { f: 'Objetos de una base de datos de Access', b: 'Tablas, consultas, formularios, informes, macros y módulos', r: 'Access 365' },
@@ -65,6 +77,12 @@ export default {
     { f: 'Consulta de parámetros', b: 'Pide un valor al usuario cada vez que se ejecuta', r: 'Access 365' },
     { f: 'Vista para definir campos y tipos de datos', b: 'Vista Diseño', r: 'Access 365' },
     { f: 'Sección del informe que se repite por cada registro', b: 'Detalle', r: 'Access 365' },
+    { f: 'Longitud máxima del nombre de un objeto en Access', b: '64 caracteres', r: 'Especificaciones de Access (Microsoft)' },
+    { f: 'Capacidad de un campo Datos adjuntos', b: 'Hasta 2 GB', r: 'Especificaciones de Access (Microsoft)' },
+    { f: 'Texto de validación', b: 'El mensaje que aparece cuando el dato no cumple la Regla de validación', r: 'Access 365' },
+    { f: 'Comodín # en Access', b: 'Sustituye a un solo dígito (* = varios caracteres; ? = uno)', r: 'Access 365' },
+    { f: 'Combinación externa izquierda', b: 'Todos los registros de la primera tabla y solo los coincidentes de la segunda', r: 'Access 365' },
+    { f: 'Vista Presentación de un formulario', b: 'Permite cambiar el diseño viendo los datos reales', r: 'Access 365' },
   ],
   preguntas: [
     { q: 'En Access, el objeto que almacena los datos es:', o: ['El formulario', 'La tabla', 'El informe', 'La macro'], c: 1, e: 'Las tablas guardan los datos; consultas, formularios e informes trabajan con ellos.', r: 'Access 365' },
@@ -86,5 +104,22 @@ export default {
     { q: 'El objeto de Access pensado principalmente para introducir y consultar datos en pantalla de forma cómoda es:', o: ['La tabla', 'El formulario', 'El informe', 'El módulo'], c: 1, e: 'El formulario es la interfaz para introducir, ver y modificar datos.', r: 'Access 365' },
     { q: 'El objeto de Access pensado para presentar los datos de forma organizada para imprimirlos es:', o: ['El informe', 'La consulta', 'El formulario', 'La macro'], c: 0, e: 'Los informes presentan y agrupan datos para su impresión.', r: 'Access 365' },
     { q: 'En un informe de Access, la sección que se repite para cada registro es:', o: ['Encabezado del informe', 'Detalle', 'Pie de página', 'Pie del informe'], c: 1, e: 'La sección Detalle muestra cada registro del origen de datos.', r: 'Access 365' },
+    { q: 'El número máximo de caracteres del nombre de un objeto (tabla, consulta, formulario…) en Access es:', o: ['32', '64', '128', '255'], c: 1, e: 'Los nombres de objetos y campos admiten hasta 64 caracteres.', r: 'Especificaciones de Access (Microsoft)' },
+    { q: 'Un campo de tipo Datos adjuntos de Access puede almacenar como máximo:', o: ['255 KB', '10 MB', '2 GB', 'Sin límite'], c: 2, e: 'Hasta 2 GB, que es también el límite total de la base de datos.', r: 'Especificaciones de Access (Microsoft)' },
+    { q: 'Para guardar observaciones de más de 255 caracteres en un campo se usa el tipo:', o: ['Texto corto', 'Texto largo', 'Hipervínculo', 'Número'], c: 1, e: 'Texto largo (antes «Memo») admite textos extensos.', r: 'Access 365' },
+    { q: 'El valor de un campo de tipo Calculado se obtiene:', o: ['Escribiéndolo a mano en cada registro', 'Con una expresión, normalmente creada en el Generador de expresiones', 'Con una macro', 'Importándolo de Excel'], c: 1, e: 'El campo Calculado muestra el resultado de una expresión que usa otros campos de la tabla.', r: 'Access 365' },
+    { q: 'El tamaño predeterminado de un campo de tipo Número en Access es:', o: ['Byte', 'Entero', 'Entero largo', 'Doble'], c: 2, e: 'Por defecto es Entero largo. Byte admite de 0 a 255 y Entero de −32.768 a 32.767.', r: 'Access 365' },
+    { q: 'La propiedad de campo que contiene el mensaje que aparece cuando un dato no cumple la regla de validación es:', o: ['Título', 'Texto de validación', 'Máscara de entrada', 'Formato'], c: 1, e: 'Regla de validación define la condición; Texto de validación, el aviso.', r: 'Access 365' },
+    { q: 'La propiedad que hace que un campo tenga un valor ya escrito en cada registro nuevo es:', o: ['Requerido', 'Valor predeterminado', 'Indexado', 'Lugares decimales'], c: 1, e: 'Valor predeterminado rellena el campo al crear el registro, aunque se puede cambiar.', r: 'Access 365' },
+    { q: 'En un criterio de Access, el comodín # sustituye a:', o: ['Cualquier número de caracteres', 'Un solo carácter cualquiera', 'Un solo dígito', 'Un espacio'], c: 2, e: '* = cualquier número de caracteres; ? = un carácter; # = un dígito.', r: 'Access 365' },
+    { q: 'Para obtener en una consulta las fechas de 2026 se escribe en el criterio:', o: ['Entre #01/01/2026# Y #31/12/2026#', 'De 01/01/2026 a 31/12/2026', '>2026', '="2026"'], c: 0, e: 'Entre … Y … define un rango; las fechas van entre almohadillas.', r: 'Access 365' },
+    { q: 'La consulta que resume datos agrupándolos a la vez por filas y por columnas, como una tabla de doble entrada, es la consulta de:', o: ['Referencias cruzadas', 'Datos anexados', 'Parámetros', 'Eliminación'], c: 0, e: 'La consulta de referencias cruzadas calcula sumas, promedios o recuentos en una tabla de doble entrada.', r: 'Access 365' },
+    { q: 'La consulta que junta en un único resultado los registros de varias consultas de selección, y que se escribe en la vista SQL, es la consulta de:', o: ['Unión', 'Actualización', 'Creación de tabla', 'Totales'], c: 0, e: 'La consulta de unión usa la instrucción UNION de SQL.', r: 'Access 365' },
+    { q: 'La combinación entre dos tablas que devuelve todos los registros de la primera y solo los coincidentes de la segunda es:', o: ['Combinación interna', 'Combinación externa izquierda', 'Producto cartesiano', 'Autocombinación'], c: 1, e: 'La combinación interna solo devuelve los registros que coinciden en las dos tablas.', r: 'Access 365' },
+    { q: 'SQL es:', o: ['Un tipo de campo', 'Un lenguaje de consulta estructurado para trabajar con bases de datos relacionales', 'Un formato de archivo de Access', 'Un asistente de informes'], c: 1, e: 'Structured Query Language: SELECT, INSERT, UPDATE, DELETE…', r: 'Access 365' },
+    { q: 'La vista de un formulario que permite cambiar el diseño mientras se ven los datos reales es la vista:', o: ['Formulario', 'Presentación', 'Diseño', 'Hoja de datos'], c: 1, e: 'En vista Presentación se ajustan tamaños y posiciones con los datos a la vista; la vista Diseño no muestra datos.', r: 'Access 365' },
+    { q: 'Un formulario dividido muestra:', o: ['Dos tablas a la vez', 'Al mismo tiempo la vista Formulario y la vista Hoja de datos', 'Un formulario en dos páginas', 'Un formulario y un informe'], c: 1, e: 'Arriba un registro en vista Formulario y abajo la Hoja de datos, sincronizados.', r: 'Access 365' },
+    { q: 'El campo de una tabla que contiene valores de la clave principal de otra tabla, para relacionarlas, es:', o: ['La clave externa', 'El índice duplicado', 'La máscara de entrada', 'El campo calculado'], c: 0, e: 'La clave externa (foránea) es el lado «varios» de una relación uno a varios.', r: 'Access 365' },
+    { q: 'Para reducir el tamaño del archivo de una base de datos y corregir errores se usa:', o: ['Compactar y reparar base de datos', 'Exportar a Excel', 'Documentador de base de datos', 'Analizar rendimiento'], c: 0, e: 'Archivo › Información › Compactar y reparar base de datos.', r: 'Access 365' },
   ],
 };
