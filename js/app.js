@@ -3,6 +3,7 @@
 import * as S from './store.js';
 import { BLOQUES, EXAMEN, tema, todos, todasPreguntas, todasClaves } from '../data/temario.js';
 import { TIPOS, generar } from './psico.js';
+import { EXAMENES, TABLAS } from '../data/examenes.js';
 
 const app = document.getElementById('app');
 const LETRAS = ['a', 'b', 'c', 'd', 'e'];
@@ -55,7 +56,8 @@ function dominioTema(t) {
 }
 
 function idsFallos() {
-  const mapa = new Map(todasPreguntas().map((p) => [p.id, p]));
+  const oficiales = EXAMENES.flatMap((x) => [...x.parte1, ...x.parte2, ...x.reserva]);
+  const mapa = new Map([...todasPreguntas(), ...oficiales].map((p) => [p.id, p]));
   return Object.keys(S.get().fallos).filter((id) => mapa.has(id)).map((id) => mapa.get(id));
 }
 
@@ -98,10 +100,10 @@ function prepararPregunta(p) {
   return { ...p, o: orden.map((i) => p.o[i]), c: orden.indexOf(p.c) };
 }
 
-function iniciarTest({ titulo, items, modo = 'practica', minutos = 0, tipo = 'test', enRepaso = false, corte = 0 }) {
+function iniciarTest({ titulo, items, modo = 'practica', minutos = 0, tipo = 'test', enRepaso = false, corte = 0, cortes = null }) {
   if (!items.length) return toast('No hay preguntas disponibles todavía');
   sesion = {
-    titulo, modo, tipo, enRepaso, corte,
+    titulo, modo, tipo, enRepaso, corte, cortes,
     items: items.map(prepararPregunta),
     resp: items.map(() => null),
     revelada: items.map(() => false),
@@ -321,13 +323,28 @@ function simulacro() {
     minutos: EXAMEN.minutos,
     tipo: 'simulacro',
     corte: parte1.length,
+    cortes: EXAMENES[0].cortes,
   });
 }
 
-// Puntuación por partes como en el examen: aciertos − fallos/3, escalada a 50 puntos por parte.
+function examenOficial(id, modo) {
+  const x = EXAMENES.find((e) => e.id === id);
+  iniciarTest({
+    titulo: `${x.titulo} (${x.fecha})`,
+    items: [...x.parte1, ...x.parte2],
+    modo,
+    minutos: modo === 'examen' ? EXAMEN.minutos : 0,
+    tipo: 'oficial',
+    corte: x.parte1.length,
+    cortes: x.cortes,
+  });
+}
+
+// Puntuación por partes como en el examen: aciertos − fallos/3, comparada con la puntuación directa mínima real.
 function puntuarPartes(r) {
   const tramos = [[0, r.corte, EXAMEN.parte1], [r.corte, r.items.length, EXAMEN.parte2]];
   return tramos.map(([a, b, cfg], k) => {
+    const corteReal = (r.cortes || [])[k];
     let ok = 0, ko = 0;
     for (let i = a; i < b; i++) {
       if (r.resp[i] === null) continue;
@@ -336,7 +353,7 @@ function puntuarPartes(r) {
     const n = b - a;
     const directa = Math.max(0, ok - ko * EXAMEN.penalizacion);
     const puntos = n ? (directa / n) * cfg.sobre : 0;
-    return { nombre: k === 0 ? '1ª parte · Bloque I + psicotécnicos' : '2ª parte · Bloque II', n, ok, ko, directa, puntos, sobre: cfg.sobre, minimo: cfg.minimo };
+    return { nombre: k === 0 ? '1ª parte · Bloque I + psicotécnicos' : '2ª parte · Bloque II', n, ok, ko, directa, puntos, sobre: cfg.sobre, minimo: cfg.minimo, corteReal };
   });
 }
 
@@ -351,6 +368,7 @@ views.practicar = () => {
   actions = {
     rapido: () => iniciarTest({ titulo: 'Test rápido', items: shuffle(todasPreguntas()).slice(0, 10), tipo: 'rapido' }),
     simulacro: () => simulacro(),
+    oficial: (el) => examenOficial(el.dataset.id, el.dataset.modo),
     fallos: () => iniciarTest({ titulo: 'Repaso de fallos', items: shuffle(fallos).slice(0, 25), enRepaso: true, tipo: 'repaso' }),
     toggleTema: (el) => {
       const id = Number(el.dataset.id);
@@ -390,6 +408,19 @@ views.practicar = () => {
         <b style="font-size:1.05rem">Repaso de fallos</b><br><span class="muted small">${fallos.length ? plural(fallos.length, 'pregunta pendiente', 'preguntas pendientes') : 'Sin fallos pendientes'}</span>
       </button>
     </div>
+
+    <section class="card stack-sm">
+      <h2>Exámenes oficiales</h2>
+      <p class="muted small">Exámenes reales del INAP con las respuestas de la plantilla definitiva y una explicación en cada pregunta.</p>
+      ${EXAMENES.map((x) => `
+      <div class="row between" style="flex-wrap:wrap;gap:10px;padding-top:6px">
+        <div><b>${esc(x.titulo)}</b><br><span class="muted small">Ejercicio del ${esc(x.fecha)} · modelo ${x.modelo} · ${x.parte1.length + x.parte2.length} preguntas</span></div>
+        <div class="row" style="gap:8px">
+          <button class="btn primary sm" data-act="oficial" data-id="${x.id}" data-modo="examen">Como examen (110 min)</button>
+          <button class="btn sm" data-act="oficial" data-id="${x.id}" data-modo="practica">Con explicaciones</button>
+        </div>
+      </div>`).join('')}
+    </section>
 
     <div class="desk-cols">
       <section class="card stack">
@@ -511,10 +542,11 @@ views.test = () => {
       </div>
 
       <div class="row" style="gap:8px">
-        <span class="tag">${it.psico ? esc(TIPOS[it.psico].nombre) : `Tema ${it.tema}`}</span>
+        <span class="tag">${it.psico ? esc(TIPOS[it.psico].nombre) : it.etiqueta ? esc(it.etiqueta) : `Tema ${it.tema}`}</span>
         ${examen ? '<span class="tag warm">Modo examen</span>' : ''}
       </div>
 
+      ${it.ctx ? `<div class="ctx">${TABLAS[it.ctx]}</div>` : ''}
       <p class="q-text ${it.mono ? 'mono' : ''}">${esc(it.q)}</p>
 
       <div class="opts">
@@ -559,7 +591,7 @@ views.resultado = (filtro) => {
 
   actions = {
     filtro: (el) => (location.hash = `#/resultado/${el.dataset.f}`),
-    repetir: () => iniciarTest({ titulo: r.titulo, items: r.items.map((it) => ({ ...it })), modo: r.modo, minutos: r.limite / 60, tipo: r.tipo, corte: r.corte }),
+    repetir: () => iniciarTest({ titulo: r.titulo, items: r.items.map((it) => ({ ...it })), modo: r.modo, minutos: r.limite / 60, tipo: r.tipo, corte: r.corte, cortes: r.cortes }),
     fallos: () => iniciarTest({ titulo: 'Repaso de fallos', items: shuffle(idsFallos()).slice(0, 25), enRepaso: true, tipo: 'repaso' }),
   };
 
@@ -573,9 +605,9 @@ views.resultado = (filtro) => {
       <div class="stat" style="margin-top:8px">${fmtNota(r.nota)}</div>
       <p class="muted small">sobre 10${pen ? ` · cada fallo resta ${pen === 1 / 3 ? '1/3' : pen === 0.25 ? '1/4' : pen === 0.5 ? '1/2' : pen} de acierto` : ''}</p>
       <p class="small muted" style="margin-top:6px">Puntuación directa: ${r.ok} − ${r.ko} × ${pen === 1 / 3 ? '1/3' : pen} = <b>${fmtNota(Math.max(0, r.ok - r.ko * pen))}</b> de ${r.n}</p>
-      ${r.tipo === 'simulacro' && r.corte ? `<div class="stack-sm" style="margin-top:10px;text-align:left">${puntuarPartes(r).map((p) => `
-        <p class="small"><b>${p.nombre}</b>: ${p.ok} aciertos, ${p.ko} fallos de ${p.n} → <b style="color:var(--${p.puntos >= p.minimo ? 'ok' : 'ko'})">${fmtNota(p.puntos)} de ${p.sobre}</b></p>`).join('')}
-        <p class="small muted">Cada parte se puntúa por separado. El 25 de 50 es una referencia orientativa: el tribunal fija la nota mínima real de cada parte.</p>
+      ${r.corte ? `<div class="stack-sm" style="margin-top:10px;text-align:left">${puntuarPartes(r).map((p) => `
+        <p class="small"><b>${p.nombre}</b>: ${p.ok} aciertos, ${p.ko} fallos, ${p.n - p.ok - p.ko} en blanco → puntuación directa <b style="color:var(--${p.corteReal == null || p.directa >= p.corteReal ? 'ok' : 'ko'})">${fmtNota(p.directa)} de ${p.n}</b>${p.corteReal != null ? ` · mínimo para aprobar en la OEP 2025: ${fmtNota(p.corteReal)}` : ''}</p>`).join('')}
+        <p class="small muted">Cada parte se aprueba por separado. Los mínimos son los que fijó el tribunal en la OEP 2025 (examen de mayo de 2026); en tu convocatoria pueden ser otros.</p>
       </div>` : ''}
       <p style="margin-top:10px;font-weight:600">${msg}</p>
     </div>
@@ -602,6 +634,7 @@ views.resultado = (filtro) => {
         <div class="review-item stack-sm">
           <p class="small muted">${i + 1}. ${it.psico ? esc(TIPOS[it.psico].nombre) : `Tema ${it.tema}`}
             ${resp === null ? '<span class="tag">En blanco</span>' : resp === it.c ? '<span class="tag ok">Bien</span>' : '<span class="tag ko">Fallo</span>'}</p>
+          ${it.ctx ? `<div class="ctx">${TABLAS[it.ctx]}</div>` : ''}
           <p class="q-text ${it.mono ? 'mono' : ''}" style="font-size:1rem">${esc(it.q)}</p>
           ${resp !== null && resp !== it.c ? `<p class="small" style="color:var(--ko)">Tu respuesta: ${LETRAS[resp]}) ${esc(it.o[resp])}</p>` : ''}
           <p class="small" style="color:var(--ok);font-weight:600">Correcta: ${LETRAS[it.c]}) ${esc(it.o[it.c])}</p>
