@@ -24,7 +24,7 @@ python3 -m http.server 4300 --bind 127.0.0.1
 | Tarjetas | Repetición espaciada (cajas de Leitner) con los datos clave de cada tema |
 | Progreso | Evolución de la nota, dominio por tema, constancia, psicotécnicos, ajustes y copia de seguridad |
 
-El progreso se guarda en el navegador (`localStorage`) y, si ella entra con su email en Ajustes, también en Supabase (proyecto `opos-app`, tabla `public.progreso`: una fila JSON por usuario, con RLS para que cada usuario solo acceda a la suya). Acceso sin contraseña con enlace por email; gana la copia modificada más recientemente, salvo la primera vez en un dispositivo, que manda la de la nube (lo local se guarda aparte en `opos-mercy-v1-antes-de-sincronizar`). Código en `js/sync.js`; URL y clave pública en `js/config.js`. Sigue existiendo Descargar copia / Restaurar copia en Ajustes.
+El progreso se guarda en el navegador (`localStorage`) y, si ella entra con su email en Ajustes, también en Supabase (proyecto `opos-app`, tabla `public.progreso`: una fila JSON por usuario, con RLS para que cada usuario solo acceda a la suya). Acceso con email y contraseña (confirmación de email desactivada en Supabase; el email solo sirve para «He olvidado la contraseña»); gana la copia modificada más recientemente, salvo la primera vez en un dispositivo, que manda la de la nube (lo local se guarda aparte en `opos-mercy-v1-antes-de-sincronizar`). Código en `js/sync.js`; URL y clave pública en `js/config.js`. Sigue existiendo Descargar copia / Restaurar copia en Ajustes.
 
 ## Dónde se edita cada cosa
 

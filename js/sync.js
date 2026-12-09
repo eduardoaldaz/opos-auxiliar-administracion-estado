@@ -1,6 +1,6 @@
 // Sincronización del progreso con Supabase (sin librerías: API REST de Auth y PostgREST).
-// Acceso sin contraseña: enlace de un solo uso enviado por email. Al pulsarlo vuelve a la app con la
-// sesión en la URL; si se abre en otro navegador (p. ej. app instalada en iPhone), se puede pegar el enlace. El progreso entero se guarda como un JSON
+// Acceso con email y contraseña (sin confirmación por email). El email solo se usa para recuperar la
+// contraseña olvidada: el enlace vuelve a la app con la sesión en la URL (#…type=recovery) y se pide una nueva. El progreso entero se guarda como un JSON
 // por usuario en la tabla public.progreso, protegida con RLS (cada usuario solo ve su fila).
 // Si no hay conexión, la app sigue funcionando con localStorage y sincroniza al volver.
 
@@ -73,9 +73,16 @@ export const usuario = () => (sesion ? { email: sesion.email } : null);
 export const info = () => ({ ...estado });
 export function onCambio(fn) { alCambiar = fn; }
 
-export async function pedirEnlace(email) {
-  const vuelta = encodeURIComponent(location.origin + location.pathname);
-  await api(`/auth/v1/otp?redirect_to=${vuelta}`, { method: 'POST', body: { email, create_user: true } });
+const traducir = (m) => (
+  /invalid login credentials/i.test(m) ? 'Email o contraseña incorrectos'
+  : /already registered|already exists/i.test(m) ? 'Ya existe una cuenta con ese email: pulsa «Entrar»'
+  : /password should be at least|weak/i.test(m) ? 'La contraseña debe tener al menos 6 caracteres'
+  : /rate limit|too many/i.test(m) ? 'Demasiados intentos seguidos: espera un rato y vuelve a probar'
+  : /valid email|invalid format/i.test(m) ? 'Escribe un email válido'
+  : m);
+
+async function conTraduccion(fn) {
+  try { return await fn(); } catch (e) { throw new Error(traducir(e.message)); }
 }
 
 // «nueva»: en la primera sincronización de este dispositivo manda la copia de la nube, si la hay.
@@ -84,26 +91,35 @@ async function entrarCon(d) {
   guardarSesion({ ...deSesion(d), nueva: true });
 }
 
-// Vuelta desde el enlace del email: la sesión llega en el fragmento (#access_token=…).
-// Devuelve true si ha entrado, un mensaje de error si el enlace falló, o null si no venía de un enlace.
+export const entrar = (email, password) => conTraduccion(async () =>
+  entrarCon(await api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })));
+
+export const registrar = (email, password) => conTraduccion(async () => {
+  const d = await api('/auth/v1/signup', { method: 'POST', body: { email, password } });
+  // Si el email ya existía, Supabase no da sesión: se prueba a entrar con esa contraseña.
+  if (!d.access_token) return entrarCon(await api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } }));
+  return entrarCon(d);
+});
+
+export const recordar = (email) => conTraduccion(() => {
+  const vuelta = encodeURIComponent(location.origin + location.pathname);
+  return api(`/auth/v1/recover?redirect_to=${vuelta}`, { method: 'POST', body: { email } });
+});
+
+export const cambiarPassword = (password) => conTraduccion(async () => {
+  await api('/auth/v1/user', { method: 'PUT', token: await token(), body: { password } });
+});
+
+// Vuelta desde el enlace de «He olvidado la contraseña»: la sesión llega en el fragmento (#access_token=…).
+// Devuelve 'recuperar' si hay que pedir la contraseña nueva, un mensaje si el enlace falló, o null.
 export async function leerRedireccion() {
   const h = location.hash.replace(/^#/, '');
   if (!/(^|&)(access_token|error_description)=/.test(h)) return null;
   const q = new URLSearchParams(h);
   history.replaceState(null, '', location.pathname + '#/ajustes');
-  if (q.get('error_description')) return q.get('error_description').replace(/\+/g, ' ');
+  if (q.get('error_description')) return /expired|invalid/i.test(q.get('error_description')) ? 'El enlace ha caducado o ya se usó: pide otro' : q.get('error_description');
   await entrarCon({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token'), expires_in: Number(q.get('expires_in')) || 3600 });
-  return true;
-}
-
-// Entrar pegando el enlace del email (útil si el enlace se abre en otro navegador).
-export async function entrarConEnlace(texto) {
-  let u;
-  try { u = new URL(texto.trim()); } catch { throw new Error('Eso no parece el enlace del email'); }
-  const token_hash = u.searchParams.get('token');
-  if (!token_hash) throw new Error('Eso no parece el enlace del email');
-  const type = u.searchParams.get('type') || 'magiclink';
-  await entrarCon(await api('/auth/v1/verify', { method: 'POST', body: { type: type === 'signup' ? 'signup' : 'magiclink', token_hash } }));
+  return q.get('type') === 'recovery' ? 'recuperar' : 'dentro';
 }
 
 export async function salir() {

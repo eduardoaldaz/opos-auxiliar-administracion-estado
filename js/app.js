@@ -744,7 +744,7 @@ const botonAjustes = `<a class="btn ghost sm icon-btn mob-only" href="#/ajustes"
 
 // ----- Progreso en la nube (Supabase) -----
 
-let emailPendiente = '';
+let cambiandoPassword = false;
 
 function sincronizarAhora() {
   return Sync.sincronizar(S.get, S.reemplazar, S.guardarRespaldoLocal);
@@ -760,34 +760,48 @@ function haceCuanto(ts) {
 function tarjetaNube() {
   const u = Sync.usuario();
   const inf = Sync.info();
+  if (u && cambiandoPassword) return `
+    <section class="card stack-sm">
+      <h2>Pon una contraseña nueva</h2>
+      <p class="muted small">Has entrado como <b>${esc(u.email)}</b> con el enlace del email. Escribe la contraseña que usarás a partir de ahora.</p>
+      <div class="field"><label for="password">Contraseña nueva</label><input class="input" id="password" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
+      <button class="btn sm" style="align-self:flex-start" data-act="nuevaPassword">Guardar contraseña</button>
+    </section>`;
   if (u) return `
     <section class="card stack-sm">
       <h2>Tu progreso en la nube</h2>
-      <p class="muted small">Has entrado como <b>${esc(u.email)}</b>. Cada cambio se guarda solo en la nube, así que no lo pierdes aunque cambies de móvil o borres el navegador. Entra con el mismo email en otro dispositivo y tendrás el mismo progreso.</p>
+      <p class="muted small">Has entrado como <b>${esc(u.email)}</b>. Cada cambio se guarda solo en la nube, así que no lo pierdes aunque cambies de móvil o borres el navegador. Entra con el mismo email y contraseña en otro dispositivo y tendrás el mismo progreso.</p>
       <p class="tiny ${inf.error ? '' : 'muted'}" ${inf.error ? 'style="color:var(--ko)"' : ''}>${inf.error ? `No se ha podido sincronizar: ${esc(inf.error)}. Se reintentará solo.` : inf.ultima ? `Última sincronización: ${haceCuanto(inf.ultima)}` : 'Sincronizando…'}</p>
       <div class="row" style="flex-wrap:wrap">
         <button class="btn sm" data-act="sincronizar">Sincronizar ahora</button>
         <button class="btn ghost sm" data-act="salir">Cerrar sesión</button>
       </div>
     </section>`;
-  if (emailPendiente) return `
-    <section class="card stack-sm">
-      <h2>Tu progreso en la nube</h2>
-      <p class="muted small">Te hemos enviado un enlace a <b>${esc(emailPendiente)}</b> (mira también en spam). Ábrelo en este mismo dispositivo y entrarás directamente.</p>
-      <p class="tiny muted">¿Usas la app instalada en el iPhone y el enlace se abre en Safari? Mantén pulsado el enlace del email, elige «Copiar enlace» y pégalo aquí:</p>
-      <div class="field"><input class="input" id="enlace" type="url" placeholder="Pega aquí el enlace del email"></div>
-      <div class="row" style="flex-wrap:wrap">
-        <button class="btn sm" data-act="pegarEnlace">Entrar</button>
-        <button class="btn ghost sm" data-act="otroEmail">Usar otro email</button>
-      </div>
-    </section>`;
   return `
     <section class="card stack-sm">
       <h2>Guarda tu progreso en la nube</h2>
-      <p class="muted small">Ahora tu progreso solo está en este dispositivo. Entra con tu email y se guardará también en la nube: no lo perderás y podrás seguir en otro móvil u ordenador. Sin contraseñas: te llega un enlace para entrar.</p>
-      <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="email" placeholder="tu@email.com"></div>
-      <button class="btn sm" style="align-self:flex-start" data-act="pedirEnlace">Enviarme el enlace</button>
+      <p class="muted small">Ahora tu progreso solo está en este dispositivo. Entra con tu email y una contraseña y se guardará también en la nube: no lo perderás y podrás seguir en otro móvil u ordenador entrando con los mismos datos.</p>
+      <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="username" placeholder="tu@email.com"></div>
+      <div class="field"><label for="password">Contraseña</label><input class="input" id="password" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"></div>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn sm" data-act="entrar">Entrar</button>
+        <button class="btn ghost sm" data-act="registrar">Crear cuenta</button>
+      </div>
+      <p class="tiny muted">La primera vez pulsa «Crear cuenta»; después, en cualquier dispositivo, «Entrar». <a href="#" data-act="olvido">He olvidado la contraseña</a></p>
     </section>`;
+}
+
+async function acceder(el, modo) {
+  const email = document.getElementById('email').value.trim().toLowerCase();
+  const password = document.getElementById('password').value;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Escribe un email válido'); return; }
+  if (password.length < 6) { toast('La contraseña debe tener al menos 6 caracteres'); return; }
+  const texto = el.textContent;
+  el.disabled = true; el.textContent = modo === 'entrar' ? 'Entrando…' : 'Creando…';
+  try {
+    await (modo === 'entrar' ? Sync.entrar(email, password) : Sync.registrar(email, password));
+    await trasEntrar();
+  } catch (err) { el.disabled = false; el.textContent = texto; toast(err.message); }
 }
 
 async function trasEntrar() {
@@ -810,21 +824,22 @@ views.ajustes = () => {
       toast('Copia descargada');
     },
     importar: () => document.getElementById('fileImport').click(),
-    pedirEnlace: async (el) => {
+    entrar: (el) => acceder(el, 'entrar'),
+    registrar: (el) => acceder(el, 'registrar'),
+    olvido: async (el) => {
       const email = document.getElementById('email').value.trim().toLowerCase();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Escribe un email válido'); return; }
-      el.disabled = true; el.textContent = 'Enviando…';
-      try { await Sync.pedirEnlace(email); emailPendiente = email; toast('Te hemos enviado un enlace por email'); route(); }
-      catch (err) { el.disabled = false; el.textContent = 'Enviarme el enlace'; toast(/rate|limit/i.test(err.message) ? 'Demasiados emails seguidos: espera un rato y vuelve a probar' : err.message || 'No se pudo enviar'); }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Escribe primero tu email'); return; }
+      el.disabled = true;
+      try { await Sync.recordar(email); toast('Te hemos enviado un email para poner una contraseña nueva'); }
+      catch (err) { toast(err.message); }
+      el.disabled = false;
     },
-    otroEmail: () => { emailPendiente = ''; route(); },
-    pegarEnlace: async (el) => {
-      el.disabled = true; el.textContent = 'Comprobando…';
-      try {
-        await Sync.entrarConEnlace(document.getElementById('enlace').value);
-        emailPendiente = '';
-        await trasEntrar();
-      } catch (err) { el.disabled = false; el.textContent = 'Entrar'; toast(/expired|invalid|not found/i.test(err.message) ? 'El enlace ha caducado o ya se usó: pide otro' : err.message); }
+    nuevaPassword: async (el) => {
+      const p = document.getElementById('password').value;
+      if (p.length < 6) { toast('La contraseña debe tener al menos 6 caracteres'); return; }
+      el.disabled = true;
+      try { await Sync.cambiarPassword(p); cambiandoPassword = false; toast('Contraseña cambiada'); route(); }
+      catch (err) { el.disabled = false; toast(err.message); }
     },
     sincronizar: async () => {
       const res = await sincronizarAhora();
@@ -1017,7 +1032,12 @@ async function sincronizarYRefrescar() {
   else if (location.hash.startsWith('#/ajustes')) route();
 }
 Sync.leerRedireccion()
-  .then((r) => { if (r === true) return trasEntrar(); if (r) { toast(/expired|invalid/i.test(r) ? 'El enlace ha caducado o ya se usó: pide otro' : r); route(); } return sincronizarYRefrescar(); })
+  .then((r) => {
+    if (r === 'recuperar') { cambiandoPassword = true; return trasEntrar(); }
+    if (r === 'dentro') return trasEntrar();
+    if (r) { toast(r); route(); }
+    return sincronizarYRefrescar();
+  })
   .catch((e) => toast(e.message));
 window.addEventListener('online', sincronizarYRefrescar);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sincronizarYRefrescar(); });
