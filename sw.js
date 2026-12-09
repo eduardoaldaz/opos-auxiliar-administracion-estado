@@ -1,6 +1,6 @@
 // Funciona sin conexión: guarda la app en caché y la actualiza en segundo plano.
 // Al publicar cambios, sube VERSION para que los móviles descarguen la versión nueva.
-const VERSION = 'opos-mercy-v2';
+const VERSION = 'opos-mercy-v3';
 
 self.addEventListener('install', (e) => self.skipWaiting());
 

@@ -7,6 +7,18 @@ import t01 from './temas/t01.js';
 import t02 from './temas/t02.js';
 import t03 from './temas/t03.js';
 import t04 from './temas/t04.js';
+import t05 from './temas/t05.js';
+import t06 from './temas/t06.js';
+import t07 from './temas/t07.js';
+import t08 from './temas/t08.js';
+import t09 from './temas/t09.js';
+import t10 from './temas/t10.js';
+import t11 from './temas/t11.js';
+import t12 from './temas/t12.js';
+import t13 from './temas/t13.js';
+import t14 from './temas/t14.js';
+import t15 from './temas/t15.js';
+import t16 from './temas/t16.js';
 
 export const BLOQUES = [
   { id: 1, nombre: 'Bloque I. Organización pública' },
@@ -53,7 +65,9 @@ export const EXAMEN = {
   parte2: { bloqueII: 50, sobre: 50, minimo: 25 },
 };
 
-const CONTENIDO = { 1: t01, 2: t02, 3: t03, 4: t04 };
+const CONTENIDO = {
+  1: t01, 2: t02, 3: t03, 4: t04, 5: t05, 6: t06, 7: t07, 8: t08, 9: t09, 10: t10, 11: t11, 12: t12, 13: t13, 14: t14, 15: t15, 16: t16,
+};
 
 export function tema(id) {
   const base = TEMAS.find((t) => t.id === Number(id));
