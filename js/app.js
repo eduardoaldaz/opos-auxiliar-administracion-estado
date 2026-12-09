@@ -858,5 +858,14 @@ document.addEventListener('keydown', (e) => {
 route();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js');
+  // updateViaCache: 'none' → el navegador nunca usa su caché para sw.js.
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update());
+  // Cuando se activa una versión nueva, recarga una vez para mostrarla.
+  let recargado = false;
+  const habiaControlador = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!habiaControlador || recargado) return;
+    recargado = true;
+    location.reload();
+  });
 }
