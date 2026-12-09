@@ -1,5 +1,5 @@
 // Progreso de la opositora, guardado en el navegador (localStorage).
-// Nada sale del dispositivo salvo que ella exporte una copia.
+// Si ha entrado con su email, cada cambio se sube además a su copia en la nube (js/sync.js).
 
 const KEY = 'opos-mercy-v1';
 
@@ -27,8 +27,30 @@ function load() {
   }
 }
 
+let alGuardar = () => {};
+export function onSave(fn) { alGuardar = fn; }
+
+// Cada cambio local marca la hora (para saber qué copia es la más reciente) y avisa a la sincronización.
 export function save() {
+  state.actualizado = Date.now();
   localStorage.setItem(KEY, JSON.stringify(state));
+  alGuardar();
+}
+
+const normalizar = (datos) => {
+  const base = empty();
+  return { ...base, ...datos, ajustes: { ...base.ajustes, ...(datos.ajustes || {}) } };
+};
+
+// Sustituye el progreso por el que llega de la nube, conservando su hora (no es un cambio local).
+export function reemplazar(datos) {
+  state = normalizar(datos);
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+// Guarda aparte el progreso local antes de sustituirlo por el de la nube, por si acaso.
+export function guardarRespaldoLocal() {
+  if (Object.keys(state.preguntas).length || state.tests.length) localStorage.setItem(KEY + '-antes-de-sincronizar', JSON.stringify(state));
 }
 
 export const get = () => state;
@@ -151,8 +173,7 @@ export function exportar() {
 export function importar(texto) {
   const obj = JSON.parse(texto);
   if (obj.app !== 'opos-mercy' || !obj.datos) throw new Error('No es una copia de Opos Mercy');
-  const base = empty();
-  state = { ...base, ...obj.datos, ajustes: { ...base.ajustes, ...(obj.datos.ajustes || {}) } };
+  state = normalizar(obj.datos);
   save();
 }
 

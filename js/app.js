@@ -1,6 +1,7 @@
 // Opos Mercy — app de estudio. Sin dependencias: rutas por hash y pantallas como funciones.
 
 import * as S from './store.js';
+import * as Sync from './sync.js';
 import { BLOQUES, EXAMEN, tema, todos, todasPreguntas, todasClaves } from '../data/temario.js';
 import { TIPOS, generar } from './psico.js';
 import { EXAMENES, TABLAS } from '../data/examenes.js';
@@ -741,6 +742,60 @@ function sparkline(valores) {
 
 const botonAjustes = `<a class="btn ghost sm icon-btn mob-only" href="#/ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>`;
 
+// ----- Progreso en la nube (Supabase) -----
+
+let emailPendiente = '';
+
+function sincronizarAhora() {
+  return Sync.sincronizar(S.get, S.reemplazar, S.guardarRespaldoLocal);
+}
+
+function haceCuanto(ts) {
+  const s = Math.round((Date.now() - ts) / 1000);
+  if (s < 60) return 'hace un momento';
+  if (s < 3600) return `hace ${Math.round(s / 60)} min`;
+  return new Date(ts).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+function tarjetaNube() {
+  const u = Sync.usuario();
+  const inf = Sync.info();
+  if (u) return `
+    <section class="card stack-sm">
+      <h2>Tu progreso en la nube</h2>
+      <p class="muted small">Has entrado como <b>${esc(u.email)}</b>. Cada cambio se guarda solo en la nube, así que no lo pierdes aunque cambies de móvil o borres el navegador. Entra con el mismo email en otro dispositivo y tendrás el mismo progreso.</p>
+      <p class="tiny ${inf.error ? '' : 'muted'}" ${inf.error ? 'style="color:var(--ko)"' : ''}>${inf.error ? `No se ha podido sincronizar: ${esc(inf.error)}. Se reintentará solo.` : inf.ultima ? `Última sincronización: ${haceCuanto(inf.ultima)}` : 'Sincronizando…'}</p>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn sm" data-act="sincronizar">Sincronizar ahora</button>
+        <button class="btn ghost sm" data-act="salir">Cerrar sesión</button>
+      </div>
+    </section>`;
+  if (emailPendiente) return `
+    <section class="card stack-sm">
+      <h2>Tu progreso en la nube</h2>
+      <p class="muted small">Te hemos enviado un enlace a <b>${esc(emailPendiente)}</b> (mira también en spam). Ábrelo en este mismo dispositivo y entrarás directamente.</p>
+      <p class="tiny muted">¿Usas la app instalada en el iPhone y el enlace se abre en Safari? Mantén pulsado el enlace del email, elige «Copiar enlace» y pégalo aquí:</p>
+      <div class="field"><input class="input" id="enlace" type="url" placeholder="Pega aquí el enlace del email"></div>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn sm" data-act="pegarEnlace">Entrar</button>
+        <button class="btn ghost sm" data-act="otroEmail">Usar otro email</button>
+      </div>
+    </section>`;
+  return `
+    <section class="card stack-sm">
+      <h2>Guarda tu progreso en la nube</h2>
+      <p class="muted small">Ahora tu progreso solo está en este dispositivo. Entra con tu email y se guardará también en la nube: no lo perderás y podrás seguir en otro móvil u ordenador. Sin contraseñas: te llega un enlace para entrar.</p>
+      <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="email" placeholder="tu@email.com"></div>
+      <button class="btn sm" style="align-self:flex-start" data-act="pedirEnlace">Enviarme el enlace</button>
+    </section>`;
+}
+
+async function trasEntrar() {
+  const res = await sincronizarAhora();
+  toast(res === 'bajado' ? 'Hecho: hemos traído tu progreso de la nube' : 'Hecho: tu progreso ya se guarda en la nube');
+  route();
+}
+
 views.ajustes = () => {
   const st = S.get();
   const pen = st.ajustes.penalizacion;
@@ -755,6 +810,33 @@ views.ajustes = () => {
       toast('Copia descargada');
     },
     importar: () => document.getElementById('fileImport').click(),
+    pedirEnlace: async (el) => {
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Escribe un email válido'); return; }
+      el.disabled = true; el.textContent = 'Enviando…';
+      try { await Sync.pedirEnlace(email); emailPendiente = email; toast('Te hemos enviado un enlace por email'); route(); }
+      catch (err) { el.disabled = false; el.textContent = 'Enviarme el enlace'; toast(/rate|limit/i.test(err.message) ? 'Demasiados emails seguidos: espera un rato y vuelve a probar' : err.message || 'No se pudo enviar'); }
+    },
+    otroEmail: () => { emailPendiente = ''; route(); },
+    pegarEnlace: async (el) => {
+      el.disabled = true; el.textContent = 'Comprobando…';
+      try {
+        await Sync.entrarConEnlace(document.getElementById('enlace').value);
+        emailPendiente = '';
+        await trasEntrar();
+      } catch (err) { el.disabled = false; el.textContent = 'Entrar'; toast(/expired|invalid|not found/i.test(err.message) ? 'El enlace ha caducado o ya se usó: pide otro' : err.message); }
+    },
+    sincronizar: async () => {
+      const res = await sincronizarAhora();
+      toast(res ? 'Sincronizado' : (Sync.info().error || 'No se pudo sincronizar'));
+      route();
+    },
+    salir: async (el) => {
+      if (!el.dataset.ok) { el.dataset.ok = '1'; el.textContent = '¿Seguro? Pulsa otra vez'; return; }
+      await Sync.salir();
+      toast('Sesión cerrada. Tu progreso sigue en este dispositivo y en la nube.');
+      route();
+    },
     borrar: (el) => {
       if (!el.dataset.ok) { el.dataset.ok = '1'; el.textContent = '¿Segura? Pulsa otra vez para borrarlo todo'; return; }
       S.borrarTodo();
@@ -792,9 +874,10 @@ views.ajustes = () => {
       </div>
     </section>
     <div class="stack">
+    ${Sync.disponible() ? tarjetaNube() : ''}
     <section class="card stack-sm">
       <h2>Copia de seguridad</h2>
-      <p class="muted small">Tu progreso se guarda en este dispositivo. Descarga una copia de vez en cuando, o úsala para pasar tu progreso a otro móvil u ordenador.</p>
+      <p class="muted small">${Sync.usuario() ? 'Además de la nube, puedes' : 'Tu progreso se guarda en este dispositivo. Puedes'} descargar una copia en un archivo de vez en cuando.</p>
       <div class="row" style="flex-wrap:wrap">
         <button class="btn sm" data-act="exportar">Descargar copia</button>
         <button class="btn sm" data-act="importar">Restaurar copia</button>
@@ -803,7 +886,7 @@ views.ajustes = () => {
     </section>
     <section class="card stack-sm">
       <h2>Zona peligrosa</h2>
-      <p class="muted small">Borra todas tus respuestas, tarjetas y estadísticas de este dispositivo. No se puede deshacer.</p>
+      <p class="muted small">Borra todas tus respuestas, tarjetas y estadísticas${Sync.usuario() ? ', aquí y en la nube' : ' de este dispositivo'}. No se puede deshacer.</p>
       <button class="btn ghost sm" style="color:var(--ko);align-self:flex-start" data-act="borrar">Borrar todo el progreso</button>
     </section>
     </div>
@@ -922,6 +1005,22 @@ document.addEventListener('keydown', (e) => {
 });
 
 route();
+
+// Sincronización: sube los cambios poco después de cada respuesta y baja lo último al abrir la app,
+// al volver a ella y al recuperar la conexión.
+S.onSave(() => Sync.programarSubida(S.get));
+async function sincronizarYRefrescar() {
+  if (!Sync.usuario()) return;
+  const res = await sincronizarAhora();
+  // Si ha llegado progreso más reciente de otro dispositivo, repinta (salvo en mitad de un test).
+  if (res === 'bajado' && !location.hash.startsWith('#/test')) route();
+  else if (location.hash.startsWith('#/ajustes')) route();
+}
+Sync.leerRedireccion()
+  .then((r) => { if (r === true) return trasEntrar(); if (r) { toast(/expired|invalid/i.test(r) ? 'El enlace ha caducado o ya se usó: pide otro' : r); route(); } return sincronizarYRefrescar(); })
+  .catch((e) => toast(e.message));
+window.addEventListener('online', sincronizarYRefrescar);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sincronizarYRefrescar(); });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // updateViaCache: 'none' → el navegador nunca usa su caché para sw.js.
