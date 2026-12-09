@@ -21,7 +21,7 @@ export default {
 <ul>
   <li>Cámara de <b>representación territorial</b>. <b>4 años</b>.</li>
   <li><b>4</b> Senadores por provincia.</li>
-  <li>Islas: <b>3</b> para Gran Canaria, Mallorca y Tenerife; <b>1</b> para Ibiza-Formentera, Menorca, Fuerteventura, La Gomera, El Hierro, Lanzarote y La Palma.</li>
+  <li>Islas: <b>3</b> para Gran Canaria, Mallorca y Tenerife; <b>1</b> para Ibiza, Formentera, Menorca, Fuerteventura, La Gomera, El Hierro, Lanzarote y La Palma. Desde la reforma constitucional de <b>mayo de 2026</b>, Ibiza y Formentera son circunscripciones separadas (antes elegían uno entre las dos); se aplica desde las siguientes elecciones al Senado.</li>
   <li><b>Ceuta y Melilla</b>: 2 Senadores cada una.</li>
   <li>Las CCAA designan <b>1</b> Senador y otro más por cada <b>millón de habitantes</b>.</li>
 </ul>

@@ -55,7 +55,7 @@ export default {
       <li><b>Grado III, gran dependencia</b>: ayuda <b>varias veces al día</b> y apoyo indispensable y continuo.</li>
     </ul>
   </li>
-  <li><b>Prestaciones</b>: <b>servicios</b> (prevención y promoción de la autonomía, teleasistencia, ayuda a domicilio, centro de día y de noche, atención residencial) y <b>económicas</b> (vinculada al servicio, para cuidados en el entorno familiar y de asistencia personal). Los servicios tienen carácter prioritario.</li>
+  <li><b>Prestaciones</b>: <b>servicios</b> (prevención y promoción de la autonomía, teleasistencia, ayuda a domicilio, centro de día y de noche, atención residencial) y <b>económicas</b> (vinculada al servicio, art. 17; para cuidados en el entorno familiar, art. 18; y el servicio de asistencia personal a través de prestación económica, art. 19). Los servicios tienen carácter prioritario.</li>
 </ul>
 <p class="nota">Cifras: equilibrio <b>40-60 %</b> · planes de igualdad desde <b>50</b> trabajadores · discapacidad desde el <b>33 %</b> · cupo en el empleo público del <b>7 %</b> · dependencia en <b>3 grados</b>.</p>
 `,

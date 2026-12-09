@@ -33,7 +33,7 @@ export default {
       <li><b>6</b> Inversiones reales · <b>7</b> Transferencias de capital · <b>8</b> Activos financieros · <b>9</b> Pasivos financieros</li>
     </ul>
   </li>
-  <li><b>Fondo de contingencia</b>: <b>2 %</b> del límite de gasto no financiero, para necesidades imprevistas (LO 2/2012).</li>
+  <li><b>Fondo de contingencia</b>: <b>2 %</b> del total de gastos para operaciones no financieras (sin contar lo que financia a CCAA y entidades locales), para necesidades inaplazables y no discrecionales (art. 50 LGP; la LO 2/2012, art. 31, obliga a todas las Administraciones a tener uno).</li>
 </ul>
 
 <h3>Ciclo presupuestario</h3>
@@ -73,8 +73,8 @@ export default {
     { f: 'Clasificaciones de los gastos', b: 'Orgánica, por programas y económica', r: 'Art. 40 LGP' },
     { f: 'Capítulo 1 del presupuesto de gastos', b: 'Gastos de personal', r: 'Clasificación económica' },
     { f: 'Capítulo 6 del presupuesto de gastos', b: 'Inversiones reales', r: 'Clasificación económica' },
-    { f: 'Dotación del Fondo de contingencia', b: '2 % del límite de gasto no financiero', r: 'Art. 31 LO 2/2012' },
-    { f: 'Fases del procedimiento de gasto', b: 'Aprobación, compromiso, reconocimiento de la obligación y propuesta de pago (A-D-O-P)', r: 'Art. 73 LGP' },
+    { f: 'Dotación del Fondo de contingencia del Estado', b: '2 % del total de gastos para operaciones no financieras', r: 'Art. 50 LGP' },
+    { f: 'Fases del procedimiento de gasto', b: 'Aprobación del gasto, compromiso, reconocimiento de la obligación, ordenación del pago y pago material', r: 'Art. 73 LGP' },
     { f: 'Órgano de control interno del gasto', b: 'La Intervención General de la Administración del Estado (IGAE)', r: 'LGP' },
     { f: 'Órgano de control externo', b: 'El Tribunal de Cuentas, dependiente de las Cortes Generales', r: 'Art. 136 CE' },
   ],
@@ -91,7 +91,7 @@ export default {
     { q: 'En la clasificación económica del gasto, el capítulo 1 corresponde a:', o: ['Gastos de personal', 'Gastos corrientes en bienes y servicios', 'Gastos financieros', 'Inversiones reales'], c: 0, e: 'Capítulo 1: gastos de personal; 2: gastos corrientes en bienes y servicios; 3: gastos financieros; 4: transferencias corrientes; 5: fondo de contingencia; 6: inversiones reales; 7: transferencias de capital; 8: activos financieros; 9: pasivos financieros.', r: 'Clasificación económica' },
     { q: 'En la clasificación económica del gasto, las inversiones reales corresponden al capítulo:', o: ['4', '6', '7', '8'], c: 1, e: 'Capítulo 6: inversiones reales. El capítulo 7 son las transferencias de capital.', r: 'Clasificación económica' },
     { q: 'El capítulo 5 del presupuesto de gastos del Estado corresponde a:', o: ['Transferencias corrientes', 'Fondo de contingencia', 'Activos financieros', 'Pasivos financieros'], c: 1, e: 'El capítulo 5 recoge el Fondo de contingencia, destinado a atender necesidades imprevistas y no discrecionales.', r: 'Art. 50 LGP' },
-    { q: 'El Fondo de contingencia del Estado tiene una dotación del:', o: ['1 % del límite de gasto no financiero', '2 % del límite de gasto no financiero', '3 % del total del presupuesto', '5 % de los ingresos'], c: 1, e: 'Art. 31 LO 2/2012: el Estado incluirá en su presupuesto una dotación diferenciada de créditos presupuestarios que se destinará a atender necesidades de carácter no discrecional y no previstas, por cuantía del 2 % del límite de gasto no financiero.', r: 'Art. 31 LO 2/2012' },
+    { q: 'El Fondo de contingencia del Estado tiene una dotación del:', o: ['1 % del total de gastos para operaciones no financieras', '2 % del total de gastos para operaciones no financieras', '3 % del total del presupuesto', '5 % de los ingresos'], c: 1, e: 'Art. 50.1 LGP: el presupuesto del Estado incluirá una sección «Fondo de Contingencia de ejecución presupuestaria» por importe del dos por ciento del total de gastos para operaciones no financieras, excluidos los destinados a financiar a CCAA y entidades locales.', r: 'Art. 50 LGP' },
     { q: 'La primera fase del procedimiento de gestión del gasto es:', o: ['El compromiso del gasto', 'La aprobación del gasto', 'El reconocimiento de la obligación', 'La propuesta de pago'], c: 1, e: 'Art. 73 LGP: aprobación del gasto (A), compromiso del gasto (D), reconocimiento de la obligación (O) y propuesta de pago (P).', r: 'Art. 73 LGP' },
     { q: 'La fase del gasto en la que se acuerda, tras los trámites oportunos, la realización de gastos previamente aprobados por un importe determinado, vinculando a la Administración con un tercero, es:', o: ['La aprobación', 'El compromiso o disposición', 'El reconocimiento de la obligación', 'El pago material'], c: 1, e: 'Art. 73 LGP: el compromiso de gasto es el acto por el que se acuerda la realización de gastos previamente aprobados por un importe determinado o determinable, que vincula a la Hacienda Pública frente a un tercero.', r: 'Art. 73 LGP' },
     { q: 'El control interno de la gestión económico-financiera del sector público estatal corresponde a:', o: ['El Tribunal de Cuentas', 'La Intervención General de la Administración del Estado', 'El Tribunal Supremo', 'La Autoridad Independiente de Responsabilidad Fiscal'], c: 1, e: 'La IGAE ejerce el control interno mediante la función interventora, el control financiero permanente y la auditoría pública.', r: 'Art. 140 LGP' },

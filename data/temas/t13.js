@@ -68,7 +68,7 @@ export default {
     { f: 'Situaciones administrativas', b: 'Servicio activo, servicios especiales, servicio en otras AAPP, excedencia y suspensión de funciones', r: 'Art. 85.1 TREBEP' },
     { f: 'Requisito de la excedencia voluntaria por interés particular', b: '5 años de servicios efectivos inmediatamente anteriores', r: 'Art. 89.2 TREBEP' },
     { f: 'Excedencia por cuidado de hijos', b: 'Hasta 3 años por hijo; reserva del puesto los 2 primeros años', r: 'Art. 89.4 TREBEP' },
-    { f: 'Duración máxima de la suspensión firme de funciones', b: '6 años', r: 'Art. 90.1 TREBEP' },
+    { f: 'Duración máxima de la suspensión firme de funciones', b: '6 años', r: 'Art. 90.2 TREBEP' },
   ],
 
   preguntas: [
@@ -90,7 +90,7 @@ export default {
     { q: 'Para solicitar la excedencia voluntaria por interés particular, el funcionario debe haber prestado servicios efectivos durante los años inmediatamente anteriores:', o: ['1 año', '3 años', '5 años', '10 años'], c: 2, e: 'Art. 89.2: los funcionarios podrán obtener la excedencia voluntaria por interés particular cuando hayan prestado servicios efectivos en cualquiera de las Administraciones Públicas durante un periodo mínimo de cinco años inmediatamente anteriores.', r: 'Art. 89.2 TREBEP' },
     { q: 'La excedencia por cuidado de cada hijo tiene una duración máxima de:', o: ['1 año', '2 años', '3 años', '5 años'], c: 2, e: 'Art. 89.4: derecho a un período de excedencia de duración no superior a tres años para atender al cuidado de cada hijo. Durante los dos primeros años, derecho a la reserva del puesto.', r: 'Art. 89.4 TREBEP' },
     { q: 'En la excedencia por cuidado de familiares, el funcionario tiene derecho a la reserva del puesto de trabajo durante:', o: ['El primer año', 'Los dos primeros años', 'Los tres años', 'Seis meses'], c: 1, e: 'Art. 89.4: el puesto desempeñado se reservará, al menos, durante dos años. Transcurrido este periodo, la reserva lo será a un puesto en la misma localidad y de igual retribución.', r: 'Art. 89.4 TREBEP' },
-    { q: 'La suspensión firme de funciones no podrá exceder de:', o: ['2 años', '3 años', '6 años', '10 años'], c: 2, e: 'Art. 90.1: la suspensión firme se impondrá en virtud de sentencia dictada en causa criminal o en virtud de sanción disciplinaria. La suspensión firme por sanción disciplinaria no podrá exceder de seis años.', r: 'Art. 90.1 TREBEP' },
+    { q: 'La suspensión firme de funciones no podrá exceder de:', o: ['2 años', '3 años', '6 años', '10 años'], c: 2, e: 'Art. 90.2: la suspensión firme se impondrá en virtud de sentencia dictada en causa criminal o en virtud de sanción disciplinaria. La suspensión firme por sanción disciplinaria no podrá exceder de seis años.', r: 'Art. 90.2 TREBEP' },
     { q: 'Las funciones que impliquen la participación directa o indirecta en el ejercicio de las potestades públicas corresponden exclusivamente a:', o: ['El personal laboral fijo', 'Los funcionarios públicos', 'El personal eventual', 'El personal directivo'], c: 1, e: 'Art. 9.2: en todo caso, el ejercicio de las funciones que impliquen la participación directa o indirecta en el ejercicio de las potestades públicas o en la salvaguardia de los intereses generales corresponde exclusivamente a los funcionarios públicos.', r: 'Art. 9.2 TREBEP' },
   ],
 };

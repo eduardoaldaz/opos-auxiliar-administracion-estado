@@ -182,7 +182,7 @@ views.hoy = () => {
   <div class="stack">
     <header class="stack-sm">
       <p class="muted small">${esc(fecha.charAt(0).toUpperCase() + fecha.slice(1))}</p>
-      <h1>Hola, ${esc(st.ajustes.nombre)}</h1>
+      <div class="row between"><h1>Hola, ${esc(st.ajustes.nombre)}</h1>${botonAjustes}</div>
     </header>
 
     <div class="desk-cols">
@@ -194,7 +194,7 @@ views.hoy = () => {
             <div style="text-align:right"><div class="stat">${Math.ceil(dias / 7)}</div><div class="stat-label">semanas</div></div>
           </div>
         </div>` : `
-        <a class="card flat row between" href="#/progreso">
+        <a class="card flat row between" href="#/ajustes">
           <span><b>¿Cuándo es el examen?</b><br><span class="muted small">Ponlo en Ajustes y verás la cuenta atrás.</span></span><span class="chev">›</span>
         </a>`}
 
@@ -682,22 +682,11 @@ function sparkline(valores) {
   </svg>`;
 }
 
-views.progreso = () => {
+const botonAjustes = `<a class="btn ghost sm icon-btn mob-only" href="#/ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>`;
+
+views.ajustes = () => {
   const st = S.get();
-  const resp = Object.values(st.preguntas);
-  const okT = resp.reduce((a, p) => a + p.ok, 0);
-  const vistasT = resp.reduce((a, p) => a + p.vistas, 0);
-  const tests = st.tests;
-  const simulacros = tests.filter((t) => t.tipo === 'simulacro');
-  const notas = tests.slice(-20).map((t) => t.nota);
-
-  const dias = [];
-  for (let i = 55; i >= 0; i--) {
-    const d = S.sumarDias(S.hoy(), -i);
-    const n = st.dias[d] || 0;
-    dias.push(`<i class="${n === 0 ? '' : n < 15 ? 'l1' : n < 40 ? 'l2' : 'l3'}" title="${d}: ${n} respuestas"></i>`);
-  }
-
+  const pen = st.ajustes.penalizacion;
   actions = {
     exportar: () => {
       const blob = new Blob([S.exportar()], { type: 'application/json' });
@@ -729,10 +718,59 @@ views.progreso = () => {
     });
   });
 
-  const pen = st.ajustes.penalizacion;
+  return `
+  <div class="stack" style="max-width:640px">
+    <h1>Ajustes</h1>
+    <section class="card stack">
+      <h2>Tu examen</h2>
+      <div class="field"><label for="nombre">Nombre</label><input class="input" id="nombre" value="${esc(st.ajustes.nombre)}"></div>
+      <div class="field"><label for="fecha">Fecha del examen</label><input class="input" type="date" id="fecha" value="${esc(st.ajustes.fechaExamen)}">
+        <p class="tiny muted">Aún no se ha publicado. Cuando salga, ponla aquí y verás la cuenta atrás en «Hoy».</p></div>
+      <div class="field">
+        <label for="pen">Penalización por fallo</label>
+        <select class="input" id="pen">
+          ${[[1 / 3, 'Cada fallo resta 1/3 de acierto (convocatoria actual)'], [0.25, 'Cada fallo resta 1/4 de acierto'], [0.5, 'Cada fallo resta 1/2 acierto'], [0, 'Sin penalización']].map(([v, l]) => `<option value="${v}" ${Math.abs(pen - v) < 1e-9 ? 'selected' : ''}>${l}</option>`).join('')}
+        </select>
+      </div>
+    </section>
+    <section class="card stack-sm">
+      <h2>Copia de seguridad</h2>
+      <p class="muted small">Tu progreso se guarda en este dispositivo. Descarga una copia de vez en cuando, o úsala para pasar tu progreso a otro móvil u ordenador.</p>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn sm" data-act="exportar">Descargar copia</button>
+        <button class="btn sm" data-act="importar">Restaurar copia</button>
+        <input type="file" id="fileImport" accept=".json,application/json" hidden>
+      </div>
+    </section>
+    <section class="card stack-sm">
+      <h2>Zona peligrosa</h2>
+      <p class="muted small">Borra todas tus respuestas, tarjetas y estadísticas de este dispositivo. No se puede deshacer.</p>
+      <button class="btn ghost sm" style="color:var(--ko);align-self:flex-start" data-act="borrar">Borrar todo el progreso</button>
+    </section>
+  </div>`;
+};
+
+views.progreso = () => {
+  const st = S.get();
+  const resp = Object.values(st.preguntas);
+  const okT = resp.reduce((a, p) => a + p.ok, 0);
+  const vistasT = resp.reduce((a, p) => a + p.vistas, 0);
+  const tests = st.tests;
+  const simulacros = tests.filter((t) => t.tipo === 'simulacro');
+  const notas = tests.slice(-20).map((t) => t.nota);
+
+  const dias = [];
+  for (let i = 55; i >= 0; i--) {
+    const d = S.sumarDias(S.hoy(), -i);
+    const n = st.dias[d] || 0;
+    dias.push(`<i class="${n === 0 ? '' : n < 15 ? 'l1' : n < 40 ? 'l2' : 'l3'}" title="${d}: ${n} respuestas"></i>`);
+  }
+
+  actions = {};
+
   return `
   <div class="stack">
-    <h1>Progreso</h1>
+    <div class="row between"><h1>Progreso</h1>${botonAjustes}</div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
       <div class="card"><div class="stat">${vistasT}</div><div class="stat-label">preguntas respondidas</div></div>
       <div class="card"><div class="stat">${pct(okT, vistasT)}%</div><div class="stat-label">de aciertos</div></div>
@@ -771,27 +809,6 @@ views.progreso = () => {
             return `<li class="list-item"><span class="grow small">${v.nombre}</span><span class="small muted">${n ? `${pct(s.ok, n)}% de ${n}` : '—'}</span></li>`;
           }).join('')}</ul>
         </section>
-        <section class="card stack" id="ajustes">
-          <h2>Ajustes</h2>
-          <div class="field"><label for="nombre">Nombre</label><input class="input" id="nombre" value="${esc(st.ajustes.nombre)}"></div>
-          <div class="field"><label for="fecha">Fecha del examen</label><input class="input" type="date" id="fecha" value="${esc(st.ajustes.fechaExamen)}"></div>
-          <div class="field">
-            <label for="pen">Penalización por fallo</label>
-            <select class="input" id="pen">
-              ${[[1 / 3, 'Cada fallo resta 1/3 de acierto'], [0.25, 'Cada fallo resta 1/4 de acierto'], [0.5, 'Cada fallo resta 1/2 acierto'], [0, 'Sin penalización']].map(([v, l]) => `<option value="${v}" ${Math.abs(pen - v) < 1e-9 ? 'selected' : ''}>${l}</option>`).join('')}
-            </select>
-          </div>
-        </section>
-        <section class="card stack-sm">
-          <h2>Copia de seguridad</h2>
-          <p class="muted small">Tu progreso se guarda en este dispositivo. Descarga una copia de vez en cuando, o úsala para pasar tu progreso a otro móvil u ordenador.</p>
-          <div class="row" style="flex-wrap:wrap">
-            <button class="btn sm" data-act="exportar">Descargar copia</button>
-            <button class="btn sm" data-act="importar">Restaurar copia</button>
-            <input type="file" id="fileImport" accept=".json,application/json" hidden>
-          </div>
-          <button class="btn ghost sm" style="color:var(--ko);margin-top:8px" data-act="borrar">Borrar todo el progreso</button>
-        </section>
       </div>
     </div>
   </div>`;
@@ -813,7 +830,7 @@ function route() {
   if (html !== '') app.innerHTML = html;
   if (vista === 'test' && sesion && sesion.i !== ultimaPregunta) { window.scrollTo(0, 0); ultimaPregunta = sesion.i; }
   if (vista !== 'test') ultimaPregunta = -1;
-  const seccion = { hoy: 'hoy', temario: 'temario', tema: 'temario', practicar: 'practicar', test: 'practicar', resultado: 'practicar', tarjetas: 'tarjetas', progreso: 'progreso' }[vista] || 'hoy';
+  const seccion = { hoy: 'hoy', temario: 'temario', tema: 'temario', practicar: 'practicar', test: 'practicar', resultado: 'practicar', tarjetas: 'tarjetas', progreso: 'progreso', ajustes: 'ajustes' }[vista] || 'hoy';
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === seccion));
   actualizarBadge();
 }

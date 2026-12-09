@@ -340,3 +340,12 @@ kbd { font: 600 .75rem var(--font); padding: 1px 6px; border: 1px solid var(--li
 .q-text.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre; letter-spacing: .06em; overflow-x: auto; }
 .stats4 { grid-template-columns: 1fr 1fr; }
 @media (min-width: 640px) { .stats4 { grid-template-columns: repeat(4, 1fr); } }
+
+/* Ajustes: en el móvil, botón de engranaje; en el ordenador, en el menú lateral */
+.desk-only { display: none !important; }
+.icon-btn { min-height: 44px; width: 44px; padding: 0; border-color: transparent; color: var(--muted); }
+@media (min-width: 960px) {
+  .desk-only { display: flex !important; }
+  .mob-only { display: none !important; }
+  .nav-bottom { margin-top: auto; }
+}

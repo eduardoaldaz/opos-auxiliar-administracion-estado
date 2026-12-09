@@ -35,7 +35,7 @@ export default {
   <li><b>Ordinaria (art. 167)</b>: <b>3/5 de cada Cámara</b>. Si no hay acuerdo, comisión paritaria; si aun así no se aprueba, basta <b>mayoría absoluta del Senado + 2/3 del Congreso</b>. Referéndum solo si lo pide <b>1/10</b> de los miembros de cualquier Cámara en <b>15 días</b>.</li>
   <li><b>Agravada (art. 168)</b>: revisión total o reforma del <b>Título Preliminar</b>, la <b>Sección 1ª del Cap. II del Título I</b> o el <b>Título II</b>. Pasos: aprobación del principio por <b>2/3 de cada Cámara</b>, <b>disolución inmediata</b> de las Cortes, ratificación y nuevo texto aprobado por 2/3 de las nuevas Cámaras y <b>referéndum obligatorio</b>.</li>
   <li><b>Art. 169</b>: no puede iniciarse en tiempo de guerra ni durante los estados de alarma, excepción o sitio.</li>
-  <li>Reformas hechas: <b>1992</b> (art. 13.2), <b>2011</b> (art. 135, estabilidad presupuestaria) y <b>2024</b> (art. 49, personas con discapacidad).</li>
+  <li>Reformas hechas: <b>1992</b> (art. 13.2), <b>2011</b> (art. 135, estabilidad presupuestaria) y <b>2024</b> (art. 49, personas con discapacidad) y <b>2026</b> (art. 69.3: Ibiza y Formentera pasan a elegir un senador cada una).</li>
 </ul>
 
 <h3>La Corona (Título II, arts. 56 a 65)</h3>
@@ -63,7 +63,7 @@ export default {
     { f: 'Mayoría para la reforma ordinaria de la Constitución', b: '3/5 de cada Cámara', r: 'Art. 167.1' },
     { f: 'Quién puede pedir referéndum en la reforma ordinaria', b: '1/10 de los miembros de cualquiera de las Cámaras, en los 15 días siguientes a la aprobación', r: 'Art. 167.3' },
     { f: 'Qué partes exigen el procedimiento agravado de reforma', b: 'Revisión total, Título Preliminar, Sección 1ª del Cap. II del Título I y Título II', r: 'Art. 168' },
-    { f: 'Artículos reformados de la Constitución', b: 'Art. 13.2 (1992), art. 135 (2011) y art. 49 (2024)', r: 'CE' },
+    { f: 'Artículos reformados de la Constitución', b: 'Art. 13.2 (1992), art. 135 (2011), art. 49 (2024) y art. 69.3 (2026)', r: 'CE' },
     { f: 'Quién refrenda la propuesta del candidato a Presidente del Gobierno', b: 'El Presidente del Congreso', r: 'Art. 64.1' },
     { f: 'Cómo se resuelven las abdicaciones y renuncias en el orden de sucesión', b: 'Por ley orgánica', r: 'Art. 57.5' },
     { f: 'Composición de la Regencia nombrada por las Cortes', b: 'Una, tres o cinco personas', r: 'Art. 59.3' },

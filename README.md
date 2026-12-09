@@ -53,7 +53,7 @@ Comprobación rápida de formato: `node` sobre los datos (ver historial) o abrir
 
 Igual que el resto de subdominios de servisdigital.com: GitHub Pages + archivo `CNAME` + registro DNS en Namecheap.
 
-Repositorio: https://github.com/eduardoaldaz/opos-mercy (GitHub Pages desde `main`, raíz). Dominio en `CNAME`; DNS en Namecheap apuntando a `eduardoaldaz.github.io`.
+Repositorio: https://github.com/eduardoaldaz/opos-auxiliar-administracion-estado (GitHub Pages desde `main`, raíz). Dominio en `CNAME`; DNS en Namecheap apuntando a `eduardoaldaz.github.io`.
 
 Publicar cambios: `git push` a `main`. Sube antes `VERSION` en `sw.js` para que los móviles cojan la versión nueva.
 
