@@ -414,7 +414,7 @@ views.practicar = () => {
       <p class="muted small">Exámenes reales del INAP con las respuestas de la plantilla definitiva y una explicación en cada pregunta.</p>
       ${EXAMENES.map((x) => `
       <div class="row between" style="flex-wrap:wrap;gap:10px;padding-top:6px">
-        <div><b>${esc(x.titulo)}</b><br><span class="muted small">Ejercicio del ${esc(x.fecha)} · modelo ${x.modelo} · ${x.parte1.length + x.parte2.length} preguntas</span></div>
+        <div><b>${esc(x.titulo)}</b><br><span class="muted small">Ejercicio de ${esc(x.fecha)} · ${x.parte1.length + x.parte2.length} preguntas · mínimos: ${fmtNota(x.cortes[0])} y ${fmtNota(x.cortes[1])}</span>${x.aviso ? `<br><span class="tiny muted">${esc(x.aviso)}</span>` : ''}</div>
         <div class="row" style="gap:8px">
           <button class="btn primary sm" data-act="oficial" data-id="${x.id}" data-modo="examen">Como examen (110 min)</button>
           <button class="btn sm" data-act="oficial" data-id="${x.id}" data-modo="practica">Con explicaciones</button>
@@ -606,8 +606,8 @@ views.resultado = (filtro) => {
       <p class="muted small">sobre 10${pen ? ` · cada fallo resta ${pen === 1 / 3 ? '1/3' : pen === 0.25 ? '1/4' : pen === 0.5 ? '1/2' : pen} de acierto` : ''}</p>
       <p class="small muted" style="margin-top:6px">Puntuación directa: ${r.ok} − ${r.ko} × ${pen === 1 / 3 ? '1/3' : pen} = <b>${fmtNota(Math.max(0, r.ok - r.ko * pen))}</b> de ${r.n}</p>
       ${r.corte ? `<div class="stack-sm" style="margin-top:10px;text-align:left">${puntuarPartes(r).map((p) => `
-        <p class="small"><b>${p.nombre}</b>: ${p.ok} aciertos, ${p.ko} fallos, ${p.n - p.ok - p.ko} en blanco → puntuación directa <b style="color:var(--${p.corteReal == null || p.directa >= p.corteReal ? 'ok' : 'ko'})">${fmtNota(p.directa)} de ${p.n}</b>${p.corteReal != null ? ` · mínimo para aprobar en la OEP 2025: ${fmtNota(p.corteReal)}` : ''}</p>`).join('')}
-        <p class="small muted">Cada parte se aprueba por separado. Los mínimos son los que fijó el tribunal en la OEP 2025 (examen de mayo de 2026); en tu convocatoria pueden ser otros.</p>
+        <p class="small"><b>${p.nombre}</b>: ${p.ok} aciertos, ${p.ko} fallos, ${p.n - p.ok - p.ko} en blanco → puntuación directa <b style="color:var(--${p.corteReal == null || p.directa >= p.corteReal ? 'ok' : 'ko'})">${fmtNota(p.directa)} de ${p.n}</b>${p.corteReal != null ? ` · mínimo para aprobar: ${fmtNota(p.corteReal)}` : ''}</p>`).join('')}
+        <p class="small muted">Cada parte se aprueba por separado. ${r.tipo === 'oficial' ? 'Los mínimos son los que fijó el tribunal en esa convocatoria.' : 'Los mínimos son los que fijó el tribunal en la OEP 2025 (examen de mayo de 2026).'} En tu convocatoria pueden ser otros.</p>
       </div>` : ''}
       <p style="margin-top:10px;font-weight:600">${msg}</p>
     </div>
@@ -632,7 +632,7 @@ views.resultado = (filtro) => {
       </div>
       ${lista.length ? lista.map(({ it, resp, i }) => `
         <div class="review-item stack-sm">
-          <p class="small muted">${i + 1}. ${it.psico ? esc(TIPOS[it.psico].nombre) : `Tema ${it.tema}`}
+          <p class="small muted">${i + 1}. ${it.psico ? esc(TIPOS[it.psico].nombre) : it.etiqueta ? esc(it.etiqueta) : `Tema ${it.tema}`}
             ${resp === null ? '<span class="tag">En blanco</span>' : resp === it.c ? '<span class="tag ok">Bien</span>' : '<span class="tag ko">Fallo</span>'}</p>
           ${it.ctx ? `<div class="ctx">${TABLAS[it.ctx]}</div>` : ''}
           <p class="q-text ${it.mono ? 'mono' : ''}" style="font-size:1rem">${esc(it.q)}</p>

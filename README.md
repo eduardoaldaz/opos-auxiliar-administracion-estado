@@ -20,7 +20,7 @@ python3 -m http.server 4300 --bind 127.0.0.1
 |---|---|
 | Hoy | Cuenta atrás al examen, plan del día (tarjetas, fallos, tema recomendado, psicotécnicos), racha |
 | Temario | Los temas con su dominio; cada tema tiene Esquema, Datos clave y Test |
-| Practicar | Simulacro completo (30 Bloque I + 30 psicotécnicos + 50 Bloque II, 110 min, penalización, nota por partes), examen oficial OEP 2025 del INAP (plantilla definitiva y mínimos reales), test rápido, test a medida, repaso de fallos, psicotécnicos |
+| Practicar | Simulacro completo (30 Bloque I + 30 psicotécnicos + 50 Bloque II, 110 min, penalización, nota por partes), exámenes oficiales del INAP de las OEP 2025, 2023-24, 2021-22 y 2020 (plantilla definitiva, explicaciones y mínimos reales), test rápido, test a medida, repaso de fallos, psicotécnicos |
 | Tarjetas | Repetición espaciada (cajas de Leitner) con los datos clave de cada tema |
 | Progreso | Evolución de la nota, dominio por tema, constancia, psicotécnicos, ajustes y copia de seguridad |
 
