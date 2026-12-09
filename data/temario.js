@@ -19,6 +19,10 @@ import t13 from './temas/t13.js';
 import t14 from './temas/t14.js';
 import t15 from './temas/t15.js';
 import t16 from './temas/t16.js';
+import t17 from './temas/t17.js';
+import t18 from './temas/t18.js';
+import t19 from './temas/t19.js';
+import t20 from './temas/t20.js';
 
 export const BLOQUES = [
   { id: 1, nombre: 'Bloque I. Organización pública' },
@@ -66,7 +70,7 @@ export const EXAMEN = {
 };
 
 const CONTENIDO = {
-  1: t01, 2: t02, 3: t03, 4: t04, 5: t05, 6: t06, 7: t07, 8: t08, 9: t09, 10: t10, 11: t11, 12: t12, 13: t13, 14: t14, 15: t15, 16: t16,
+  1: t01, 2: t02, 3: t03, 4: t04, 5: t05, 6: t06, 7: t07, 8: t08, 9: t09, 10: t10, 11: t11, 12: t12, 13: t13, 14: t14, 15: t15, 16: t16, 17: t17, 18: t18, 19: t19, 20: t20,
 };
 
 export function tema(id) {

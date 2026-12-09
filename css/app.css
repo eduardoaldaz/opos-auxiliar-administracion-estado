@@ -368,3 +368,6 @@ kbd { font: 600 .75rem var(--font); padding: 1px 6px; border: 1px solid var(--li
 /* En el ordenador, el contenido va pegado al menú y aprovecha el ancho */
 @media (min-width: 960px) { main { margin: 0; max-width: 1180px; } }
 @media (min-width: 1400px) { .tema-grid { grid-template-columns: 1fr 1fr 1fr; } }
+
+.ajustes-cols { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 960px) { .ajustes-cols { grid-template-columns: 1fr 1fr; gap: 20px; } }

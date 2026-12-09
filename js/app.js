@@ -721,8 +721,9 @@ views.ajustes = () => {
   });
 
   return `
-  <div class="stack" style="max-width:640px">
+  <div class="stack">
     <h1>Ajustes</h1>
+    <div class="ajustes-cols">
     <section class="card stack">
       <h2>Tu examen</h2>
       <div class="field"><label for="nombre">Nombre</label><input class="input" id="nombre" value="${esc(st.ajustes.nombre)}"></div>
@@ -735,6 +736,7 @@ views.ajustes = () => {
         </select>
       </div>
     </section>
+    <div class="stack">
     <section class="card stack-sm">
       <h2>Copia de seguridad</h2>
       <p class="muted small">Tu progreso se guarda en este dispositivo. Descarga una copia de vez en cuando, o úsala para pasar tu progreso a otro móvil u ordenador.</p>
@@ -749,6 +751,8 @@ views.ajustes = () => {
       <p class="muted small">Borra todas tus respuestas, tarjetas y estadísticas de este dispositivo. No se puede deshacer.</p>
       <button class="btn ghost sm" style="color:var(--ko);align-self:flex-start" data-act="borrar">Borrar todo el progreso</button>
     </section>
+    </div>
+    </div>
   </div>`;
 };
 
