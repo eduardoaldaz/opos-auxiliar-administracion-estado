@@ -116,7 +116,7 @@ body.focus main { padding-bottom: calc(110px + var(--safe-b)); }
 @media (min-width: 960px) {
   .shell { display: grid; grid-template-columns: 232px 1fr; }
   .nav {
-    position: sticky; top: 0; inset: auto; height: 100dvh;
+    position: sticky; inset: 0 auto auto auto; align-self: start; height: 100dvh;
     flex-direction: column; justify-content: flex-start; gap: 4px;
     padding: 24px 14px; border-top: 0; border-right: 1px solid var(--line);
     background: var(--surface);
