@@ -379,3 +379,23 @@ kbd { font: 600 .75rem var(--font); padding: 1px 6px; border: 1px solid var(--li
 .tabla th,.tabla td{padding:5px 8px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line, #e5e5e5)}
 .tabla th{font-weight:600;background:color-mix(in srgb, currentColor 6%, transparent)}
 .tabla tr:last-child td{border-bottom:0}
+
+/* Pantalla de inicio de sesión */
+body.auth .nav { display: none !important; }
+body.auth .shell { display: block; }
+body.auth main { max-width: none; padding: 0; }
+.login { min-height: 100dvh; display: grid; place-items: center; padding: calc(24px + var(--safe-t, 0px)) 20px calc(24px + var(--safe-b, 0px)); }
+.login-card {
+  width: 100%; max-width: 400px; padding: 32px 28px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 10px 40px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.login-head { text-align: center; }
+.login-brand { font: 700 2.2rem/1 var(--display); letter-spacing: -0.03em; }
+.login-brand span { color: var(--accent); }
+.login-head p { margin-top: 6px; }
+.login h1 { font-size: 1.4rem; }
+.login .btn.block { width: 100%; justify-content: center; padding-block: 12px; font-size: 1rem; }
+.login-alt { text-align: center; line-height: 1.9; }
+.login-alt a, .login-nota a { color: var(--accent); font-weight: 600; }
+.login-nota { text-align: center; }

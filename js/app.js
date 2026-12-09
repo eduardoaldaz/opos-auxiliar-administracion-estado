@@ -777,19 +777,56 @@ function tarjetaNube() {
         <button class="btn ghost sm" data-act="salir">Cerrar sesión</button>
       </div>
     </section>`;
-  return `
-    <section class="card stack-sm">
-      <h2>Guarda tu progreso en la nube</h2>
-      <p class="muted small">Ahora tu progreso solo está en este dispositivo. Entra con tu email y una contraseña y se guardará también en la nube: no lo perderás y podrás seguir en otro móvil u ordenador entrando con los mismos datos.</p>
-      <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="username" placeholder="tu@email.com"></div>
-      <div class="field"><label for="password">Contraseña</label><input class="input" id="password" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"></div>
-      <div class="row" style="flex-wrap:wrap">
-        <button class="btn sm" data-act="entrar">Entrar</button>
-        <button class="btn ghost sm" data-act="registrar">Crear cuenta</button>
-      </div>
-      <p class="tiny muted">La primera vez pulsa «Crear cuenta»; después, en cualquier dispositivo, «Entrar». <a href="#" data-act="olvido">He olvidado la contraseña</a></p>
-    </section>`;
+  return '';
 }
+
+// ----- Pantalla de inicio de sesión -----
+
+let loginModo = 'entrar'; // 'entrar' | 'crear' | 'olvido'
+
+views.login = () => {
+  actions = {
+    entrar: (el) => acceder(el, 'entrar'),
+    registrar: (el) => acceder(el, 'registrar'),
+    modo: (el) => { loginModo = el.dataset.modo; route(); },
+    olvido: async (el) => {
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Escribe tu email'); return; }
+      el.disabled = true; el.textContent = 'Enviando…';
+      try { await Sync.recordar(email); toast('Te hemos enviado un email para poner una contraseña nueva'); loginModo = 'entrar'; route(); }
+      catch (err) { el.disabled = false; el.textContent = 'Enviarme el email'; toast(err.message); }
+    },
+  };
+  setTimeout(() => {
+    document.getElementById('email')?.focus();
+    // Intro en un campo «pulsa» el botón de enviar (y su data-act); aquí solo se evita recargar la página.
+    document.querySelector('.login form')?.addEventListener('submit', (e) => e.preventDefault());
+  });
+  const crear = loginModo === 'crear';
+  const olvido = loginModo === 'olvido';
+  return `
+  <div class="login">
+    <div class="login-card stack">
+      <div class="login-head">
+        <div class="login-brand">Opos<span>App</span></div>
+        <p class="muted small">Auxiliar Administrativo del Estado</p>
+      </div>
+      <form class="stack-sm" novalidate>
+        <h1>${olvido ? 'Recuperar contraseña' : crear ? 'Crear cuenta' : 'Iniciar sesión'}</h1>
+        ${olvido ? '<p class="muted small">Escribe tu email y te mandaremos un enlace para poner una contraseña nueva.</p>' : ''}
+        <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="username" inputmode="email" placeholder="tu@email.com"></div>
+        ${olvido ? '' : `<div class="field"><label for="password">Contraseña</label><input class="input" id="password" type="password" autocomplete="${crear ? 'new-password' : 'current-password'}" placeholder="${crear ? 'Mínimo 6 caracteres' : ''}"></div>`}
+        <button type="submit" class="btn primary block" data-act="${olvido ? 'olvido' : crear ? 'registrar' : 'entrar'}">${olvido ? 'Enviarme el email' : crear ? 'Crear cuenta' : 'Entrar'}</button>
+      </form>
+      <div class="login-alt small">
+        ${olvido ? '<a href="#" data-act="modo" data-modo="entrar">Volver a iniciar sesión</a>'
+          : crear ? '¿Ya tienes cuenta? <a href="#" data-act="modo" data-modo="entrar">Inicia sesión</a>'
+          : '<a href="#" data-act="modo" data-modo="olvido">He olvidado la contraseña</a><br>¿Primera vez? <a href="#" data-act="modo" data-modo="crear">Crea tu cuenta</a>'}
+      </div>
+      <p class="tiny muted login-nota">Tu progreso se guarda en tu cuenta: entra con el mismo email y contraseña en el móvil o en el ordenador y lo tendrás todo.</p>
+    </div>
+  </div>`;
+};
 
 async function acceder(el, modo) {
   const email = document.getElementById('email').value.trim().toLowerCase();
@@ -801,12 +838,15 @@ async function acceder(el, modo) {
   try {
     await (modo === 'entrar' ? Sync.entrar(email, password) : Sync.registrar(email, password));
     await trasEntrar();
-  } catch (err) { el.disabled = false; el.textContent = texto; toast(err.message); }
+  } catch (err) { el.disabled = false; el.textContent = texto; toast(navigator.onLine ? err.message : 'Sin conexión: conéctate a Internet para entrar'); }
 }
 
 async function trasEntrar() {
   const res = await sincronizarAhora();
-  toast(res === 'bajado' ? 'Hecho: hemos traído tu progreso de la nube' : 'Hecho: tu progreso ya se guarda en la nube');
+  if (cambiandoPassword) { location.hash = '#/ajustes'; route(); return; }
+  toast(res === 'bajado' ? 'Hola de nuevo: tu progreso está al día' : 'Listo: tu progreso se guarda en tu cuenta');
+  loginModo = 'entrar';
+  if (location.hash.startsWith('#/login') || location.hash === '' || location.hash === '#/ajustes') location.hash = '#/';
   route();
 }
 
@@ -824,16 +864,6 @@ views.ajustes = () => {
       toast('Copia descargada');
     },
     importar: () => document.getElementById('fileImport').click(),
-    entrar: (el) => acceder(el, 'entrar'),
-    registrar: (el) => acceder(el, 'registrar'),
-    olvido: async (el) => {
-      const email = document.getElementById('email').value.trim().toLowerCase();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Escribe primero tu email'); return; }
-      el.disabled = true;
-      try { await Sync.recordar(email); toast('Te hemos enviado un email para poner una contraseña nueva'); }
-      catch (err) { toast(err.message); }
-      el.disabled = false;
-    },
     nuevaPassword: async (el) => {
       const p = document.getElementById('password').value;
       if (p.length < 6) { toast('La contraseña debe tener al menos 6 caracteres'); return; }
@@ -849,7 +879,8 @@ views.ajustes = () => {
     salir: async (el) => {
       if (!el.dataset.ok) { el.dataset.ok = '1'; el.textContent = '¿Seguro? Pulsa otra vez'; return; }
       await Sync.salir();
-      toast('Sesión cerrada. Tu progreso sigue en este dispositivo y en la nube.');
+      toast('Sesión cerrada');
+      location.hash = '#/login';
       route();
     },
     borrar: (el) => {
@@ -984,7 +1015,12 @@ let ultimaPregunta = -1;
 
 function route() {
   const [nombre = '', ...args] = location.hash.replace(/^#\/?/, '').split('/');
-  const vista = nombre || 'hoy';
+  let vista = nombre || 'hoy';
+  // Sin sesión iniciada, solo se puede ver la pantalla de acceso.
+  const sinSesion = Sync.disponible() && !Sync.usuario();
+  if (sinSesion) vista = 'login';
+  else if (vista === 'login') vista = 'hoy';
+  document.body.classList.toggle('auth', vista === 'login');
   if (vista !== 'test') { document.body.classList.remove('focus'); clearInterval(reloj); }
   if (vista !== 'tarjetas') tarjetasSesion = null;
   onKey = null;
