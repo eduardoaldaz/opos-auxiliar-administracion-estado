@@ -224,34 +224,36 @@ views.hoy = () => {
   </div>`;
 };
 
-views.temario = () => {
+let bloqueTemario = 1;
+views.temario = (bloque) => {
+  if (bloque) bloqueTemario = Number(bloque) || 1;
   const temas = todos();
-  actions = {};
+  const b = BLOQUES.find((x) => x.id === bloqueTemario) || BLOQUES[0];
+  const lista = temas.filter((t) => t.bloque === b.id);
+  const listos = lista.filter((t) => t.listo).length;
+  actions = { bloque: (el) => (location.hash = `#/temario/${el.dataset.b}`) };
   return `
   <div class="stack">
     <h1>Temario</h1>
-    ${BLOQUES.map((b) => {
-      const lista = temas.filter((t) => t.bloque === b.id);
-      return `
-      <section class="card">
-        <h2>${esc(b.nombre)}</h2>
-        ${lista.length ? `<ul class="list" style="margin-top:6px">
-          ${lista.map((t) => {
-            const d = dominioTema(t);
-            return `<li><a class="list-item" href="#/tema/${t.id}">
-              <span class="num ${t.listo ? 'ready' : ''}">${t.num || t.id}</span>
-              <span class="grow">
-                <span style="display:block;font-weight:600">${esc(t.titulo)}</span>
-                ${t.listo
-                  ? `<span class="row" style="gap:10px;margin-top:6px"><span class="bar" style="flex:1"><i style="width:${d.dominio}%"></i></span><span class="tiny muted">${d.dominio}%</span></span>`
-                  : `<span class="tag" style="margin-top:6px">En preparación</span>`}
-              </span>
-              <span class="chev">›</span>
-            </a></li>`;
-          }).join('')}
-        </ul>` : `<p class="muted small" style="margin-top:8px">Pendiente de confirmar la lista de temas con la convocatoria.</p>`}
-      </section>`;
-    }).join('')}
+    <div class="tabs" role="tablist" style="max-width:520px">
+      ${BLOQUES.map((x) => `<button role="tab" aria-selected="${x.id === b.id}" data-act="bloque" data-b="${x.id}">Bloque ${x.id === 1 ? 'I' : 'II'} · ${temas.filter((t) => t.bloque === x.id).length} temas</button>`).join('')}
+    </div>
+    <p class="muted small">${esc(b.nombre)} · ${listos} de ${lista.length} temas listos</p>
+    ${lista.length ? `<ul class="list tema-grid">
+      ${lista.map((t) => {
+        const d = dominioTema(t);
+        return `<li><a class="list-item card flat" href="#/tema/${t.id}">
+          <span class="num ${t.listo ? 'ready' : ''}">${t.num || t.id}</span>
+          <span class="grow">
+            <span class="tema-tit">${esc(t.titulo)}</span>
+            ${t.listo
+              ? `<span class="row" style="gap:10px;margin-top:6px"><span class="bar" style="flex:1"><i style="width:${d.dominio}%"></i></span><span class="tiny muted">${d.dominio}%</span></span>`
+              : `<span class="tag" style="margin-top:6px">En preparación</span>`}
+          </span>
+          <span class="chev">›</span>
+        </a></li>`;
+      }).join('')}
+    </ul>` : `<p class="muted small">Pendiente de confirmar la lista de temas con la convocatoria.</p>`}
   </div>`;
 };
 
@@ -787,11 +789,16 @@ views.progreso = () => {
         </section>
         <section class="card stack-sm">
           <h2>Dominio por tema</h2>
-          <p class="muted small">Porcentaje de preguntas del tema que acertaste la última vez que te salieron.</p>
-          <ul class="list">${todos().filter((t) => t.listo).map((t) => {
-            const d = dominioTema(t);
-            return `<li><a class="list-item" href="#/tema/${t.id}/test"><span class="num ready">${t.id}</span><span class="grow"><span class="row between small"><span>${esc(t.titulo)}</span><b>${d.dominio}%</b></span><span class="bar ${d.dominio < 50 ? 'ko' : d.dominio < 75 ? 'warm' : ''}" style="display:block;margin-top:6px"><i style="width:${d.dominio}%"></i></span><span class="tiny muted">${d.vistas} de ${d.total} vistas</span></span></a></li>`;
-          }).join('')}</ul>
+          <p class="muted small">Lo que acertaste la última vez que te salió cada pregunta. Toca un tema para practicarlo.</p>
+          ${(() => {
+            const ds = todos().filter((t) => t.listo).map((t) => ({ t, d: dominioTema(t) }));
+            const flojos = ds.filter((x) => x.d.vistas > 0).sort((x, y) => x.d.dominio - y.d.dominio).slice(0, 3);
+            return `
+            ${flojos.length ? `<p class="small"><b>A reforzar:</b> ${flojos.map((x) => `<a href="#/tema/${x.t.id}/test">tema ${x.t.id} (${x.d.dominio}%)</a>`).join(' · ')}</p>` : ''}
+            <div class="dom-grid">${ds.map(({ t, d }) => `<a class="dom ${d.vistas === 0 ? 'nuevo' : d.dominio < 50 ? 'ko' : d.dominio < 75 ? 'warm' : 'ok'}" href="#/tema/${t.id}/test" title="${esc(t.titulo)} · ${d.vistas} de ${d.total} vistas">
+              <b>${t.num || t.id}</b><span>${d.vistas ? d.dominio + '%' : '—'}</span></a>`).join('')}</div>
+            <p class="tiny muted row" style="gap:12px;flex-wrap:wrap"><span><i class="dot ok"></i> 75 % o más</span><span><i class="dot warm"></i> 50–74 %</span><span><i class="dot ko"></i> menos del 50 %</span><span><i class="dot nuevo"></i> sin empezar</span></p>`;
+          })()}
         </section>
       </div>
 

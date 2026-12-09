@@ -349,3 +349,22 @@ kbd { font: 600 .75rem var(--font); padding: 1px 6px; border: 1px solid var(--li
   .mob-only { display: none !important; }
   .nav-bottom { margin-top: auto; }
 }
+
+/* Temario en cuadrícula y dominio por tema compacto */
+.tema-grid { display: grid; gap: 10px; }
+.tema-grid .list-item { display: flex; align-items: center; gap: 12px; height: 100%; padding: 14px; border-bottom: 0; text-decoration: none; color: inherit; }
+.tema-grid .list-item:hover { border-color: var(--accent); }
+.tema-tit { display: block; font-weight: 600; line-height: 1.3; }
+.dom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+.dom { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 4px; border-radius: var(--radius-sm); text-decoration: none; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); }
+.dom b { font-size: 1.05rem; } .dom span { font-size: .75rem; color: var(--muted); }
+.dom.ok { background: color-mix(in srgb, var(--ok) 18%, var(--surface)); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.dom.warm { background: color-mix(in srgb, #d9a400 18%, var(--surface)); border-color: color-mix(in srgb, #d9a400 45%, transparent); }
+.dom.ko { background: color-mix(in srgb, var(--ko) 15%, var(--surface)); border-color: color-mix(in srgb, var(--ko) 40%, transparent); }
+.dom:hover { border-color: var(--accent); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; background: var(--surface-2); border: 1px solid var(--line); }
+.dot.ok { background: color-mix(in srgb, var(--ok) 40%, var(--surface)); } .dot.warm { background: color-mix(in srgb, #d9a400 40%, var(--surface)); } .dot.ko { background: color-mix(in srgb, var(--ko) 35%, var(--surface)); }
+@media (min-width: 720px) { .tema-grid { grid-template-columns: 1fr 1fr; } }
+/* En el ordenador, el contenido va pegado al menú y aprovecha el ancho */
+@media (min-width: 960px) { main { margin: 0; max-width: 1180px; } }
+@media (min-width: 1400px) { .tema-grid { grid-template-columns: 1fr 1fr 1fr; } }

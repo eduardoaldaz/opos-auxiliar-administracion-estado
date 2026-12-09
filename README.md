@@ -1,4 +1,4 @@
-# Opos Mercy
+# OposApp
 
 App de estudio para las oposiciones de Mercy: **Cuerpo General Auxiliar de la Administración del Estado, ingreso libre** (Resolución de 24/11/2026, BOE 26/11/2026, Anexo I). Publicada en https://opos.servisdigital.com
 

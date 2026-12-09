@@ -1,6 +1,6 @@
 {
-  "name": "Opos Mercy",
-  "short_name": "Opos Mercy",
+  "name": "OposApp",
+  "short_name": "OposApp",
   "description": "Preparación de oposiciones: tests, simulacros, tarjetas y psicotécnicos.",
   "lang": "es",
   "start_url": "./",
