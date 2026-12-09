@@ -4,14 +4,21 @@
 const KEY = 'opos-mercy-v1';
 
 const empty = () => ({
-  ajustes: { fechaExamen: '', penalizacion: 1 / 3, nombre: 'Mercy' },
+  ajustes: { fechaExamen: '', penalizacion: 1 / 3, nombre: 'Mercy', opo: 'age', fechas: {} },
+  // fechaExamen es la fecha de la oposición del Estado (de antes de haber varias oposiciones); fechas: opo -> fecha.
   preguntas: {},   // id -> { vistas, ok, ko, ultima: 'ok'|'ko'|'blanco', ts }
   fallos: {},      // id -> { racha }  preguntas a repasar hasta acertarlas 2 veces seguidas
   tarjetas: {},    // id -> { caja, vence (YYYY-MM-DD) }
   tests: [],       // { ts, tipo, titulo, n, ok, ko, blanco, nota, segundos }
   psico: {},       // tipo -> { ok, ko }
   dias: {},        // YYYY-MM-DD -> número de respuestas ese día
+  practico: {},    // id del supuesto -> { texto, marcas: [índices], hecho, ts }
 });
+
+function normalizar(datos) {
+  const base = empty();
+  return { ...base, ...datos, ajustes: { ...base.ajustes, ...(datos.ajustes || {}) }, practico: datos.practico || {} };
+}
 
 let state = load();
 
@@ -19,9 +26,7 @@ function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return empty();
-    const base = empty();
-    const data = JSON.parse(raw);
-    return { ...base, ...data, ajustes: { ...base.ajustes, ...(data.ajustes || {}) } };
+    return normalizar(JSON.parse(raw));
   } catch {
     return empty();
   }
@@ -36,11 +41,6 @@ export function save() {
   localStorage.setItem(KEY, JSON.stringify(state));
   alGuardar();
 }
-
-const normalizar = (datos) => {
-  const base = empty();
-  return { ...base, ...datos, ajustes: { ...base.ajustes, ...(datos.ajustes || {}) } };
-};
 
 // Sustituye el progreso por el que llega de la nube, conservando su hora (no es un cambio local).
 export function reemplazar(datos) {
@@ -97,7 +97,7 @@ export function responder(id, resultado, enRepaso = false) {
 }
 
 export function guardarTest(t) {
-  state.tests.push({ ...t, ts: Date.now() });
+  state.tests.push({ ...t, opo: state.ajustes.opo, ts: Date.now() });
   save();
 }
 
@@ -144,6 +144,39 @@ export function responderPsico(tipo, ok) {
   ok ? s.ok++ : s.ko++;
   state.psico[tipo] = s;
   marcarActividad();
+}
+
+// ---------- Oposiciones ----------
+// Las preguntas y tarjetas tienen identificadores distintos en cada oposición (salvo las que comparten a
+// propósito), así que el progreso convive en el mismo estado. Los tests se etiquetan con su oposición.
+
+export const opo = () => state.ajustes.opo || 'age';
+export const testsDe = (id = opo()) => state.tests.filter((t) => (t.opo || 'age') === id);
+
+export function setOpo(id) {
+  state.ajustes.opo = id;
+  save();
+}
+
+export function fechaExamen(id = opo()) {
+  const f = state.ajustes.fechas || {};
+  return id in f ? f[id] : id === 'age' ? state.ajustes.fechaExamen || '' : '';
+}
+
+export function setFechaExamen(v, id = opo()) {
+  state.ajustes.fechas = { ...(state.ajustes.fechas || {}), [id]: v };
+  if (id === 'age') state.ajustes.fechaExamen = v;
+  save();
+}
+
+// ---------- Supuestos prácticos ----------
+
+export const practico = (id) => state.practico[id] || { texto: '', marcas: [], hecho: false };
+
+export function guardarPractico(id, cambios, actividad = false) {
+  state.practico[id] = { ...practico(id), ...cambios, ts: Date.now() };
+  if (actividad) marcarActividad();
+  save();
 }
 
 // ---------- Racha ----------

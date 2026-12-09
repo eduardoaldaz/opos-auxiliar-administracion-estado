@@ -2,9 +2,27 @@
 
 import * as S from './store.js';
 import * as Sync from './sync.js';
-import { BLOQUES, EXAMEN, tema, todos, todasPreguntas, todasClaves } from '../data/temario.js';
 import { TIPOS, generar } from './psico.js';
-import { EXAMENES, TABLAS } from '../data/examenes.js';
+import { OPOSICIONES, oposicion } from '../data/oposiciones.js';
+
+// Oposición activa: su ficha (OPO) y su módulo de datos (O), que se carga al arrancar y al cambiar de oposición.
+let OPO = null;
+let O = null;
+const MODULOS = new Map();
+async function cargarOpo(id) {
+  const def = oposicion(id);
+  if (!MODULOS.has(def.id)) MODULOS.set(def.id, await def.cargar());
+  OPO = def;
+  O = MODULOS.get(def.id);
+  document.querySelectorAll('[data-opo-nombre]').forEach((el) => (el.textContent = def.corto));
+}
+const tema = (id) => O.tema(id);
+const todos = () => O.todos();
+const todasPreguntas = () => O.todasPreguntas();
+const todasClaves = () => O.todasClaves();
+const examenes = () => O.EXAMENES || [];
+const romano = (n) => ['I', 'II', 'III', 'IV', 'V'][n - 1] || n;
+const etiquetaTema = (t) => (O.BLOQUES.length > 1 ? `Bloque ${romano(t.bloque)} · Tema ${t.num || t.id}` : `Tema ${t.id}`);
 
 const app = document.getElementById('app');
 const LETRAS = ['a', 'b', 'c', 'd', 'e'];
@@ -57,7 +75,7 @@ function dominioTema(t) {
 }
 
 function idsFallos() {
-  const oficiales = EXAMENES.flatMap((x) => [...x.parte1, ...x.parte2, ...x.reserva]);
+  const oficiales = examenes().flatMap((x) => [...x.parte1, ...x.parte2, ...x.reserva]);
   const mapa = new Map([...todasPreguntas(), ...oficiales].map((p) => [p.id, p]));
   return Object.keys(S.get().fallos).filter((id) => mapa.has(id)).map((id) => mapa.get(id));
 }
@@ -101,10 +119,10 @@ function prepararPregunta(p) {
   return { ...p, o: orden.map((i) => p.o[i]), c: orden.indexOf(p.c) };
 }
 
-function iniciarTest({ titulo, items, modo = 'practica', minutos = 0, tipo = 'test', enRepaso = false, corte = 0, cortes = null }) {
+function iniciarTest({ titulo, items, modo = 'practica', minutos = 0, tipo = 'test', enRepaso = false, partes = null, cortes = null }) {
   if (!items.length) return toast('No hay preguntas disponibles todavía');
   sesion = {
-    titulo, modo, tipo, enRepaso, corte, cortes,
+    titulo, modo, tipo, enRepaso, partes, cortes,
     items: items.map(prepararPregunta),
     resp: items.map(() => null),
     revelada: items.map(() => false),
@@ -156,10 +174,11 @@ let actions = {};
 
 views.hoy = () => {
   const st = S.get();
-  const dias = diasHasta(st.ajustes.fechaExamen);
+  const dias = diasHasta(S.fechaExamen());
   const racha = S.racha();
   const hoyN = st.dias[S.hoy()] || 0;
-  const ultimos = st.tests.slice(-5);
+  const ultimos = S.testsDe().slice(-5);
+  const supuesto = siguienteSupuesto();
   const media = ultimos.length ? ultimos.reduce((a, t) => a + t.nota, 0) / ultimos.length : null;
   const tarjetas = colaTarjetas().length;
   const fallos = idsFallos().length;
@@ -178,6 +197,7 @@ views.hoy = () => {
     fallos: () => iniciarTest({ titulo: 'Repaso de fallos', items: shuffle(idsFallos()).slice(0, 20), enRepaso: true, tipo: 'repaso' }),
     tema: () => rec && iniciarTest({ titulo: `Tema ${rec.id}`, items: shuffle(rec.preguntas).slice(0, 15), tipo: 'tema' }),
     psico: () => iniciarTest({ titulo: 'Psicotécnicos', items: generar(10), tipo: 'psico' }),
+    practico: () => (location.hash = supuesto ? `#/practico/${supuesto.id}` : '#/practico'),
     simulacro: () => simulacro(),
   };
 
@@ -186,6 +206,7 @@ views.hoy = () => {
     <header class="stack-sm">
       <p class="muted small">${esc(fecha.charAt(0).toUpperCase() + fecha.slice(1))}</p>
       <div class="row between"><h1>Hola, ${esc(st.ajustes.nombre)}</h1>${botonAjustes}</div>
+      <a class="opo-chip" href="#/oposiciones" title="Cambiar de oposición"><span class="muted">Preparando</span> <b>${esc(OPO.corto)}</b> <span aria-hidden="true">⇄</span></a>
     </header>
 
     <div class="desk-cols">
@@ -207,7 +228,8 @@ views.hoy = () => {
             ${tarea(tarjetas === 0, 'Tarjetas de memoria', tarjetas ? `${plural(tarjetas, 'tarjeta', 'tarjetas')} para hoy` : 'Al día. ¡Bien!', 'tarjetas')}
             ${tarea(fallos === 0, 'Repasar fallos', fallos ? `${plural(fallos, 'pregunta', 'preguntas')} por volver a acertar` : 'No tienes fallos pendientes', fallos ? 'fallos' : 'tema')}
             ${rec ? tarea(false, `Test del tema ${rec.id}`, `${esc(rec.titulo)} · 15 preguntas`, 'tema') : ''}
-            ${tarea(false, 'Psicotécnicos', '10 ejercicios variados', 'psico')}
+            ${O.PSICO ? tarea(false, 'Psicotécnicos', '10 ejercicios variados', 'psico') : ''}
+            ${O.PRACTICO?.length ? tarea(false, 'Supuesto práctico', supuesto ? esc(supuesto.titulo) : 'Todos hechos: repásalos', 'practico') : ''}
           </ul>
         </section>
       </div>
@@ -231,16 +253,16 @@ let bloqueTemario = 1;
 views.temario = (bloque) => {
   if (bloque) bloqueTemario = Number(bloque) || 1;
   const temas = todos();
-  const b = BLOQUES.find((x) => x.id === bloqueTemario) || BLOQUES[0];
+  const b = O.BLOQUES.find((x) => x.id === bloqueTemario) || O.BLOQUES[0];
   const lista = temas.filter((t) => t.bloque === b.id);
   const listos = lista.filter((t) => t.listo).length;
   actions = { bloque: (el) => (location.hash = `#/temario/${el.dataset.b}`) };
   return `
   <div class="stack">
-    <h1>Temario</h1>
-    <div class="tabs" role="tablist" style="max-width:520px">
-      ${BLOQUES.map((x) => `<button role="tab" aria-selected="${x.id === b.id}" data-act="bloque" data-b="${x.id}">Bloque ${x.id === 1 ? 'I' : 'II'} · ${temas.filter((t) => t.bloque === x.id).length} temas</button>`).join('')}
-    </div>
+    <header class="stack-sm"><h1>Temario</h1><p class="muted small">${esc(OPO.nombre)}</p></header>
+    ${O.BLOQUES.length > 1 ? `<div class="tabs" role="tablist" style="max-width:520px">
+      ${O.BLOQUES.map((x) => `<button role="tab" aria-selected="${x.id === b.id}" data-act="bloque" data-b="${x.id}">Bloque ${romano(x.id)} · ${temas.filter((t) => t.bloque === x.id).length} temas</button>`).join('')}
+    </div>` : ''}
     <p class="muted small">${esc(b.nombre)} · ${listos} de ${lista.length} temas listos</p>
     ${lista.length ? `<ul class="list tema-grid">
       ${lista.map((t) => {
@@ -300,7 +322,7 @@ views.tema = (id, tab = 'esquema') => {
   <div class="stack">
     <a class="back" href="#/temario">‹ Temario</a>
     <header class="stack-sm">
-      <span class="tag">${t.bloque === 2 ? `Bloque II · Tema ${t.num}` : `Bloque I · Tema ${t.id}`}</span>
+      <span class="tag">${etiquetaTema(t)}</span>
       <h1>${esc(t.titulo)}</h1>
       ${t.desc ? `<p class="muted">${esc(t.desc)}</p>` : ''}
       ${t.listo ? `<p class="muted small">${t.preguntas.length} preguntas · ${t.claves.length} datos clave · dominio ${d.dominio}%</p>` : ''}
@@ -313,48 +335,53 @@ views.tema = (id, tab = 'esquema') => {
 };
 
 function simulacro() {
-  const { bloqueI, psico: nPsico } = EXAMEN.parte1;
-  const delBloque = (b, n) => shuffle(todasPreguntas().filter((p) => tema(p.tema).bloque === b)).slice(0, n);
-  const parte1 = [...delBloque(1, bloqueI), ...generar(nPsico)];
-  const parte2 = delBloque(2, EXAMEN.parte2.bloqueII);
-  iniciarTest({
-    titulo: 'Simulacro completo',
-    items: [...parte1, ...parte2],
-    modo: 'examen',
-    minutos: EXAMEN.minutos,
-    tipo: 'simulacro',
-    corte: parte1.length,
-    cortes: EXAMENES[0].cortes,
-  });
+  const F = O.FORMATO;
+  const items = [];
+  const partes = [];
+  const usadas = new Set();
+  for (const p of F.partes) {
+    const desde = items.length;
+    for (const pz of p.piezas) {
+      if (pz.psico) { items.push(...generar(pz.psico)); continue; }
+      const pool = todasPreguntas().filter((q) => !usadas.has(q.id) && (pz.bloque == null || tema(q.tema).bloque === pz.bloque));
+      const elegidas = shuffle(pool).slice(0, pz.n);
+      elegidas.forEach((q) => usadas.add(q.id));
+      items.push(...elegidas);
+    }
+    partes.push({ nombre: p.nombre, sobre: p.sobre, desde, hasta: items.length });
+  }
+  iniciarTest({ titulo: 'Simulacro completo', items, modo: 'examen', minutos: F.minutos, tipo: 'simulacro', partes, cortes: F.cortes });
 }
 
 function examenOficial(id, modo) {
-  const x = EXAMENES.find((e) => e.id === id);
+  const x = examenes().find((e) => e.id === id);
+  const [p1, p2] = O.FORMATO.partes;
+  const n1 = x.parte1.length;
   iniciarTest({
     titulo: `${x.titulo} (${x.fecha})`,
     items: [...x.parte1, ...x.parte2],
     modo,
-    minutos: modo === 'examen' ? EXAMEN.minutos : 0,
+    minutos: modo === 'examen' ? O.FORMATO.minutos : 0,
     tipo: 'oficial',
-    corte: x.parte1.length,
+    partes: [{ nombre: p1.nombre, sobre: p1.sobre, desde: 0, hasta: n1 }, { nombre: p2.nombre, sobre: p2.sobre, desde: n1, hasta: n1 + x.parte2.length }],
     cortes: x.cortes,
   });
 }
 
-// Puntuación por partes como en el examen: aciertos − fallos/3, comparada con la puntuación directa mínima real.
+// Puntuación por partes como en el examen: aciertos − fallos × penalización, comparada con la puntuación directa mínima.
 function puntuarPartes(r) {
-  const tramos = [[0, r.corte, EXAMEN.parte1], [r.corte, r.items.length, EXAMEN.parte2]];
-  return tramos.map(([a, b, cfg], k) => {
+  const pen = O.FORMATO.penalizacion;
+  return r.partes.map((p, k) => {
     const corteReal = (r.cortes || [])[k];
     let ok = 0, ko = 0;
-    for (let i = a; i < b; i++) {
+    for (let i = p.desde; i < p.hasta; i++) {
       if (r.resp[i] === null) continue;
       if (r.resp[i] === r.items[i].c) ok++; else ko++;
     }
-    const n = b - a;
-    const directa = Math.max(0, ok - ko * EXAMEN.penalizacion);
-    const puntos = n ? (directa / n) * cfg.sobre : 0;
-    return { nombre: k === 0 ? '1ª parte · Bloque I + psicotécnicos' : '2ª parte · Bloque II', n, ok, ko, directa, puntos, sobre: cfg.sobre, minimo: cfg.minimo, corteReal };
+    const n = p.hasta - p.desde;
+    const directa = Math.max(0, ok - ko * pen);
+    const puntos = n ? (directa / n) * p.sobre : 0;
+    return { nombre: p.nombre, n, ok, ko, directa, puntos, sobre: p.sobre, corteReal };
   });
 }
 
@@ -400,7 +427,7 @@ views.practicar = () => {
     <div class="desk-3 grid">
       <button class="card accent" style="text-align:left;cursor:pointer" data-act="simulacro">
         <b style="font-size:1.05rem">Simulacro de examen</b><br>
-        <span class="muted small">Como el examen real: 30 de Bloque I + 30 psicotécnicos + 50 de Bloque II · 110 min · los fallos restan 1/3</span>
+        <span class="muted small">${esc(O.FORMATO.descripcion)}</span>
       </button>
       <button class="card" style="text-align:left;cursor:pointer" data-act="rapido">
         <b style="font-size:1.05rem">Test rápido</b><br><span class="muted small">10 preguntas al azar de ${total}</span>
@@ -410,18 +437,25 @@ views.practicar = () => {
       </button>
     </div>
 
-    <section class="card stack-sm">
+    ${O.PRACTICO?.length ? `
+    <a class="card row between" href="#/practico" style="gap:14px">
+      <span><b style="font-size:1.05rem">Segundo ejercicio: supuestos prácticos</b><br>
+      <span class="muted small">Redacta decretos, certificados y notificaciones como en el examen, con modelo de solución y corrección guiada · ${plural(O.PRACTICO.filter((x) => S.practico(x.id).hecho).length, 'hecho', 'hechos')} de ${O.PRACTICO.length}</span></span>
+      <span class="chev">›</span>
+    </a>` : ''}
+
+    ${examenes().length ? `<section class="card stack-sm">
       <h2>Exámenes oficiales</h2>
       <p class="muted small">Exámenes reales del INAP con las respuestas de la plantilla definitiva y una explicación en cada pregunta.</p>
-      ${EXAMENES.map((x) => `
+      ${examenes().map((x) => `
       <div class="row between" style="flex-wrap:wrap;gap:10px;padding-top:6px">
         <div><b>${esc(x.titulo)}</b><br><span class="muted small">Ejercicio de ${esc(x.fecha)} · ${x.parte1.length + x.parte2.length} preguntas · mínimos: ${fmtNota(x.cortes[0])} y ${fmtNota(x.cortes[1])}</span>${x.aviso ? `<br><span class="tiny muted">${esc(x.aviso)}</span>` : ''}</div>
         <div class="row" style="gap:8px">
-          <button class="btn primary sm" data-act="oficial" data-id="${x.id}" data-modo="examen">Como examen (110 min)</button>
+          <button class="btn primary sm" data-act="oficial" data-id="${x.id}" data-modo="examen">Como examen (${O.FORMATO.minutos} min)</button>
           <button class="btn sm" data-act="oficial" data-id="${x.id}" data-modo="practica">Con explicaciones</button>
         </div>
       </div>`).join('')}
-    </section>
+    </section>` : ''}
 
     <div class="desk-cols">
       <section class="card stack">
@@ -444,12 +478,12 @@ views.practicar = () => {
         <button class="btn primary block" data-act="custom">Empezar</button>
       </section>
 
-      <section class="card stack">
+      ${O.PSICO ? `<section class="card stack">
         <h2>Psicotécnicos</h2>
         <p class="small muted">Ejercicios nuevos cada vez: nunca se repiten.</p>
         <div class="chips">${Object.entries(TIPOS).map(([k, v]) => `<button class="chip" aria-pressed="${sel.psico.includes(k)}" data-act="togglePsico" data-k="${k}">${v.nombre}</button>`).join('')}</div>
         <button class="btn block" data-act="psico">15 ejercicios</button>
-      </section>
+      </section>` : ''}
     </div>
   </div>`;
 };
@@ -547,7 +581,7 @@ views.test = () => {
         ${examen ? '<span class="tag warm">Modo examen</span>' : ''}
       </div>
 
-      ${it.ctx ? `<div class="ctx">${TABLAS[it.ctx]}</div>` : ''}
+      ${it.ctx ? `<div class="ctx">${O.TABLAS[it.ctx]}</div>` : ''}
       <p class="q-text ${it.mono ? 'mono' : ''}">${esc(it.q)}</p>
 
       <div class="opts">
@@ -592,7 +626,7 @@ views.resultado = (filtro) => {
 
   actions = {
     filtro: (el) => (location.hash = `#/resultado/${el.dataset.f}`),
-    repetir: () => iniciarTest({ titulo: r.titulo, items: r.items.map((it) => ({ ...it })), modo: r.modo, minutos: r.limite / 60, tipo: r.tipo, corte: r.corte, cortes: r.cortes }),
+    repetir: () => iniciarTest({ titulo: r.titulo, items: r.items.map((it) => ({ ...it })), modo: r.modo, minutos: r.limite / 60, tipo: r.tipo, partes: r.partes, cortes: r.cortes }),
     fallos: () => iniciarTest({ titulo: 'Repaso de fallos', items: shuffle(idsFallos()).slice(0, 25), enRepaso: true, tipo: 'repaso' }),
   };
 
@@ -606,9 +640,9 @@ views.resultado = (filtro) => {
       <div class="stat" style="margin-top:8px">${fmtNota(r.nota)}</div>
       <p class="muted small">sobre 10${pen ? ` · cada fallo resta ${pen === 1 / 3 ? '1/3' : pen === 0.25 ? '1/4' : pen === 0.5 ? '1/2' : pen} de acierto` : ''}</p>
       <p class="small muted" style="margin-top:6px">Puntuación directa: ${r.ok} − ${r.ko} × ${pen === 1 / 3 ? '1/3' : pen} = <b>${fmtNota(Math.max(0, r.ok - r.ko * pen))}</b> de ${r.n}</p>
-      ${r.corte ? `<div class="stack-sm" style="margin-top:10px;text-align:left">${puntuarPartes(r).map((p) => `
+      ${r.partes ? `<div class="stack-sm" style="margin-top:10px;text-align:left">${puntuarPartes(r).map((p) => `
         <p class="small"><b>${p.nombre}</b>: ${p.ok} aciertos, ${p.ko} fallos, ${p.n - p.ok - p.ko} en blanco → puntuación directa <b style="color:var(--${p.corteReal == null || p.directa >= p.corteReal ? 'ok' : 'ko'})">${fmtNota(p.directa)} de ${p.n}</b>${p.corteReal != null ? ` · mínimo para aprobar: ${fmtNota(p.corteReal)}` : ''}</p>`).join('')}
-        <p class="small muted">Cada parte se aprueba por separado. ${r.tipo === 'oficial' ? 'Los mínimos son los que fijó el tribunal en esa convocatoria.' : 'Los mínimos son los que fijó el tribunal en la OEP 2025 (examen de mayo de 2026).'} En tu convocatoria pueden ser otros.</p>
+        <p class="small muted">${esc(r.tipo === 'oficial' ? O.FORMATO.notaCortesOficial : O.FORMATO.notaCortes)}</p>
       </div>` : ''}
       <p style="margin-top:10px;font-weight:600">${msg}</p>
     </div>
@@ -635,7 +669,7 @@ views.resultado = (filtro) => {
         <div class="review-item stack-sm">
           <p class="small muted">${i + 1}. ${it.psico ? esc(TIPOS[it.psico].nombre) : it.etiqueta ? esc(it.etiqueta) : `Tema ${it.tema}`}
             ${resp === null ? '<span class="tag">En blanco</span>' : resp === it.c ? '<span class="tag ok">Bien</span>' : '<span class="tag ko">Fallo</span>'}</p>
-          ${it.ctx ? `<div class="ctx">${TABLAS[it.ctx]}</div>` : ''}
+          ${it.ctx ? `<div class="ctx">${O.TABLAS[it.ctx]}</div>` : ''}
           <p class="q-text ${it.mono ? 'mono' : ''}" style="font-size:1rem">${esc(it.q)}</p>
           ${resp !== null && resp !== it.c ? `<p class="small" style="color:var(--ko)">Tu respuesta: ${LETRAS[resp]}) ${esc(it.o[resp])}</p>` : ''}
           <p class="small" style="color:var(--ok);font-weight:600">Correcta: ${LETRAS[it.c]}) ${esc(it.o[it.c])}</p>
@@ -883,22 +917,23 @@ views.ajustes = () => {
       location.hash = '#/login';
       route();
     },
-    borrar: (el) => {
+    borrar: async (el) => {
       if (!el.dataset.ok) { el.dataset.ok = '1'; el.textContent = '¿Segura? Pulsa otra vez para borrarlo todo'; return; }
       S.borrarTodo();
+      await cargarOpo(S.opo());
       toast('Progreso borrado');
       route();
     },
   };
 
   setTimeout(() => {
-    document.getElementById('fecha')?.addEventListener('change', (e) => { S.setAjuste('fechaExamen', e.target.value); toast('Fecha guardada'); });
+    document.getElementById('fecha')?.addEventListener('change', (e) => { S.setFechaExamen(e.target.value); toast('Fecha guardada'); });
     document.getElementById('pen')?.addEventListener('change', (e) => { S.setAjuste('penalizacion', Number(e.target.value)); toast('Penalización guardada'); });
     document.getElementById('nombre')?.addEventListener('change', (e) => { S.setAjuste('nombre', e.target.value.trim() || 'Mercy'); toast('Nombre guardado'); });
     document.getElementById('fileImport')?.addEventListener('change', async (e) => {
       const f = e.target.files[0];
       if (!f) return;
-      try { S.importar(await f.text()); toast('Copia restaurada'); route(); }
+      try { S.importar(await f.text()); await cargarOpo(S.opo()); toast('Copia restaurada'); route(); }
       catch (err) { toast(err.message || 'No se pudo leer el archivo'); }
     });
   });
@@ -907,11 +942,17 @@ views.ajustes = () => {
   <div class="stack">
     <h1>Ajustes</h1>
     <div class="ajustes-cols">
+    <div class="stack">
+    <section class="card stack-sm">
+      <h2>Oposición</h2>
+      <p><b>${esc(OPO.nombre)}</b><br><span class="muted small">${esc(OPO.lugar)}</span></p>
+      <a class="btn sm" style="align-self:flex-start" href="#/oposiciones">Cambiar de oposición</a>
+    </section>
     <section class="card stack">
       <h2>Tu examen</h2>
       <div class="field"><label for="nombre">Nombre</label><input class="input" id="nombre" value="${esc(st.ajustes.nombre)}"></div>
-      <div class="field"><label for="fecha">Fecha del examen</label><input class="input" type="date" id="fecha" value="${esc(st.ajustes.fechaExamen)}">
-        <p class="tiny muted">Aún no se ha publicado. Cuando salga, ponla aquí y verás la cuenta atrás en «Hoy».</p></div>
+      <div class="field"><label for="fecha">Fecha del examen · ${esc(OPO.corto)}</label><input class="input" type="date" id="fecha" value="${esc(S.fechaExamen())}">
+        <p class="tiny muted">${esc(O.FORMATO.notaFecha || 'Cuando se publique, ponla aquí y verás la cuenta atrás en «Hoy».')}</p></div>
       <div class="field">
         <label for="pen">Penalización por fallo</label>
         <select class="input" id="pen">
@@ -919,6 +960,7 @@ views.ajustes = () => {
         </select>
       </div>
     </section>
+    </div>
     <div class="stack">
     ${Sync.disponible() ? tarjetaNube() : ''}
     <section class="card stack-sm">
@@ -942,10 +984,11 @@ views.ajustes = () => {
 
 views.progreso = () => {
   const st = S.get();
-  const resp = Object.values(st.preguntas);
+  const ids = new Set([...todasPreguntas(), ...examenes().flatMap((x) => [...x.parte1, ...x.parte2, ...x.reserva])].map((p) => p.id));
+  const resp = Object.entries(st.preguntas).filter(([id]) => ids.has(id)).map(([, v]) => v);
   const okT = resp.reduce((a, p) => a + p.ok, 0);
   const vistasT = resp.reduce((a, p) => a + p.vistas, 0);
-  const tests = st.tests;
+  const tests = S.testsDe();
   const simulacros = tests.filter((t) => t.tipo === 'simulacro');
   const notas = tests.slice(-20).map((t) => t.nota);
 
@@ -960,7 +1003,7 @@ views.progreso = () => {
 
   return `
   <div class="stack">
-    <div class="row between"><h1>Progreso</h1>${botonAjustes}</div>
+    <div class="row between"><header class="stack-sm"><h1>Progreso</h1><p class="muted small">${esc(OPO.nombre)}</p></header>${botonAjustes}</div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
       <div class="card"><div class="stat">${vistasT}</div><div class="stat-label">preguntas respondidas</div></div>
       <div class="card"><div class="stat">${pct(okT, vistasT)}%</div><div class="stat-label">de aciertos</div></div>
@@ -996,15 +1039,189 @@ views.progreso = () => {
           <p class="muted small">Últimas 8 semanas. Cuanto más oscuro, más has practicado ese día.</p>
           <div class="heat">${dias.join('')}</div>
         </section>
-        <section class="card stack-sm">
+        ${O.PSICO ? `<section class="card stack-sm">
           <h2>Psicotécnicos</h2>
           <ul class="list">${Object.entries(TIPOS).map(([k, v]) => {
             const s = st.psico[k] || { ok: 0, ko: 0 };
             const n = s.ok + s.ko;
             return `<li class="list-item"><span class="grow small">${v.nombre}</span><span class="small muted">${n ? `${pct(s.ok, n)}% de ${n}` : '—'}</span></li>`;
           }).join('')}</ul>
-        </section>
+        </section>` : ''}
+        ${O.PRACTICO?.length ? `<section class="card stack-sm">
+          <h2>Supuestos prácticos</h2>
+          <p class="muted small">${O.PRACTICO.filter((x) => S.practico(x.id).hecho).length} de ${O.PRACTICO.length} hechos.</p>
+          <div class="bar"><i style="width:${pct(O.PRACTICO.filter((x) => S.practico(x.id).hecho).length, O.PRACTICO.length)}%"></i></div>
+          <a class="btn sm" style="align-self:flex-start" href="#/practico">Ir a los supuestos</a>
+        </section>` : ''}
       </div>
+    </div>
+  </div>`;
+};
+
+// ----- Elegir oposición -----
+
+views.oposiciones = () => {
+  actions = {
+    elegir: async (el) => {
+      const id = el.dataset.id;
+      if (id !== OPO.id) {
+        S.setOpo(id);
+        await cargarOpo(id);
+        practicarSel.temas = [];
+        bloqueTemario = 1;
+        toast(`Ahora preparas: ${OPO.corto}`);
+      }
+      location.hash = '#/';
+    },
+  };
+  return `
+  <div class="stack" style="max-width:760px">
+    <a class="back" href="#/">‹ Hoy</a>
+    <header class="stack-sm">
+      <h1>Tus oposiciones</h1>
+      <p class="muted">Elige la que estás preparando. Cada una tiene su temario, sus tests y su progreso; lo que estudies en una no se borra al cambiar a la otra.</p>
+    </header>
+    <ul class="list stack-sm" style="border:0">
+      ${OPOSICIONES.map((o) => {
+        const m = MODULOS.get(o.id);
+        const activa = o.id === OPO.id;
+        const dias = diasHasta(S.fechaExamen(o.id));
+        const tests = S.testsDe(o.id).length;
+        return `<li class="card stack-sm ${activa ? 'accent' : ''}" style="padding:18px">
+          <div class="row between" style="gap:12px;align-items:flex-start">
+            <div><b style="font-size:1.1rem">${esc(o.nombre)}</b><br><span class="muted small">${esc(o.lugar)}</span></div>
+            ${activa ? '<span class="tag ok">Preparando</span>' : ''}
+          </div>
+          <p class="small muted">${m ? `${m.TEMAS.length} temas · ${m.todasPreguntas().length} preguntas · ` : ''}${plural(tests, 'test hecho', 'tests hechos')}${dias !== null && dias >= 0 ? ` · examen en ${plural(dias, 'día', 'días')}` : ''}</p>
+          <button class="btn ${activa ? '' : 'primary'} sm" style="align-self:flex-start" data-act="elegir" data-id="${o.id}">${activa ? 'Seguir con esta' : 'Preparar esta'}</button>
+        </li>`;
+      }).join('')}
+    </ul>
+  </div>`;
+};
+
+// ----- Supuestos prácticos (segundo ejercicio) -----
+
+const sinAcentos = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+function siguienteSupuesto() {
+  return (O.PRACTICO || []).find((x) => !S.practico(x.id).hecho) || null;
+}
+
+let practicoVista = { id: null, comprobado: false, solucion: false };
+
+views.practico = (id) => {
+  const lista = O.PRACTICO || [];
+  if (!lista.length) return views.practicar();
+  const x = lista.find((p) => p.id === id);
+
+  if (!x) {
+    actions = {};
+    const estado = (p) => { const e = S.practico(p.id); return e.hecho ? '<span class="tag ok">Hecho</span>' : e.texto ? '<span class="tag">Empezado</span>' : ''; };
+    return `
+    <div class="stack">
+      <a class="back" href="#/practicar">‹ Practicar</a>
+      <header class="stack-sm">
+        <h1>Supuestos prácticos</h1>
+        <p class="muted">${esc(O.PRACTICO_INFO?.resumen || '')}</p>
+      </header>
+      ${O.PRACTICO_INFO?.guia ? `<section class="card stack-sm"><h2>Cómo se redacta cada documento</h2>${O.PRACTICO_INFO.guia}</section>` : ''}
+      <ul class="list tema-grid">
+        ${lista.map((p, i) => `<li><a class="list-item card flat" href="#/practico/${p.id}">
+          <span class="num ${S.practico(p.id).hecho ? 'ready' : ''}">${i + 1}</span>
+          <span class="grow"><span class="tema-tit">${esc(p.titulo)}</span><br><span class="tiny muted">${esc(p.tipo)} · tema${p.temas.length > 1 ? 's' : ''} ${p.temas.join(', ')}</span> ${estado(p)}</span>
+          <span class="chev">›</span>
+        </a></li>`).join('')}
+      </ul>
+    </div>`;
+  }
+
+  if (practicoVista.id !== x.id) practicoVista = { id: x.id, comprobado: false, solucion: false };
+  const pv = practicoVista;
+  const e = S.practico(x.id);
+  const texto = e.texto || '';
+  const norm = sinAcentos(texto);
+  const revision = x.revisar.map((r) => ({ ...r, ok: new RegExp(r.re, 'i').test(norm) }));
+  const idx = lista.indexOf(x);
+  const sig = lista[idx + 1];
+
+  actions = {
+    comprobar: () => { pv.comprobado = true; route(); },
+    solucion: () => { pv.solucion = true; pv.comprobado = true; route(); },
+    marca: (el) => {
+      const k = Number(el.dataset.k);
+      const m = new Set(S.practico(x.id).marcas || []);
+      m.has(k) ? m.delete(k) : m.add(k);
+      S.guardarPractico(x.id, { marcas: [...m] });
+      route();
+    },
+    hecho: () => {
+      const ya = S.practico(x.id).hecho;
+      S.guardarPractico(x.id, { hecho: !ya }, !ya);
+      toast(ya ? 'Marcado como pendiente' : '¡Supuesto hecho!');
+      route();
+    },
+    borrador: (el) => {
+      if (!el.dataset.ok) { el.dataset.ok = '1'; el.textContent = '¿Seguro? Pulsa otra vez'; return; }
+      S.guardarPractico(x.id, { texto: '', marcas: [], hecho: false });
+      practicoVista = { id: x.id, comprobado: false, solucion: false };
+      route();
+    },
+  };
+
+  setTimeout(() => {
+    const ta = document.getElementById('redaccion');
+    if (!ta) return;
+    let t = null;
+    const contar = () => { const c = document.getElementById('palabras'); if (c) c.textContent = plural((ta.value.match(/\S+/g) || []).length, 'palabra', 'palabras'); };
+    contar();
+    ta.addEventListener('input', () => {
+      contar();
+      clearTimeout(t);
+      t = setTimeout(() => S.guardarPractico(x.id, { texto: ta.value }), 600);
+    });
+    ta.addEventListener('blur', () => { clearTimeout(t); if (ta.value !== S.practico(x.id).texto) S.guardarPractico(x.id, { texto: ta.value }); });
+  });
+
+  const marcas = new Set(e.marcas || []);
+  return `
+  <div class="stack" style="max-width:860px">
+    <a class="back" href="#/practico">‹ Supuestos prácticos</a>
+    <header class="stack-sm">
+      <span class="tag">${esc(x.tipo)} · tema${x.temas.length > 1 ? 's' : ''} ${x.temas.join(', ')}</span>
+      <h1>${esc(x.titulo)}</h1>
+    </header>
+    <section class="card stack-sm esquema">${x.enunciado}</section>
+    <section class="card stack-sm">
+      <div class="row between"><h2>Tu respuesta</h2><span class="tiny muted" id="palabras"></span></div>
+      <p class="tiny muted">Se guarda sola mientras escribes. En el examen cuentan la ortografía y la presentación: cuida mayúsculas, tildes y párrafos.</p>
+      <textarea id="redaccion" class="input redaccion" spellcheck="true" lang="es" placeholder="Escribe aquí el documento completo…">${esc(texto)}</textarea>
+      <div class="row" style="flex-wrap:wrap;gap:8px">
+        <button class="btn primary" data-act="comprobar">Comprobar lo esencial</button>
+        <button class="btn" data-act="solucion">${pv.solucion ? 'Solución a la vista' : 'Ver la solución modelo'}</button>
+        ${texto ? '<button class="btn ghost sm" data-act="borrador">Empezar de cero</button>' : ''}
+      </div>
+    </section>
+    ${pv.comprobado ? `<section class="card stack-sm">
+      <h2>Lo que no puede faltar</h2>
+      <p class="tiny muted">Revisión automática: busca en tu texto los elementos clave. Si algo sale en rojo y crees que lo has puesto con otras palabras, compáralo con la solución.</p>
+      <ul class="list">${revision.map((r) => `<li class="list-item small"><span class="tag ${r.ok ? 'ok' : 'ko'}">${r.ok ? '✓' : '✗'}</span><span class="grow">${esc(r.txt)}</span></li>`).join('')}</ul>
+      <p class="small"><b>${revision.filter((r) => r.ok).length} de ${revision.length}</b> elementos encontrados.</p>
+    </section>` : ''}
+    ${pv.solucion ? `<section class="card stack-sm esquema">
+      <h2>Solución modelo</h2>
+      <div class="documento">${x.solucion}</div>
+      ${x.notas ? `<h3>Por qué se hace así</h3>${x.notas}` : ''}
+    </section>
+    <section class="card stack-sm">
+      <h2>Corrígete como el tribunal</h2>
+      <p class="tiny muted">Compara tu texto con la solución y marca lo que has hecho bien.</p>
+      <ul class="list">${x.criterios.map((c, k) => `<li><label class="list-item small" style="cursor:pointer"><input type="checkbox" data-act="marca" data-k="${k}" ${marcas.has(k) ? 'checked' : ''}> <span class="grow">${esc(c)}</span></label></li>`).join('')}</ul>
+      <p class="small"><b>${marcas.size} de ${x.criterios.length}</b> criterios cumplidos.</p>
+    </section>` : ''}
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      <button class="btn ${e.hecho ? '' : 'primary'}" data-act="hecho">${e.hecho ? '✓ Hecho (desmarcar)' : 'Marcar como hecho'}</button>
+      ${sig ? `<a class="btn" href="#/practico/${sig.id}">Siguiente supuesto ›</a>` : ''}
     </div>
   </div>`;
 };
@@ -1030,7 +1247,7 @@ function route() {
   if (html !== '') app.innerHTML = html;
   if (vista === 'test' && sesion && sesion.i !== ultimaPregunta) { window.scrollTo(0, 0); ultimaPregunta = sesion.i; }
   if (vista !== 'test') ultimaPregunta = -1;
-  const seccion = { hoy: 'hoy', temario: 'temario', tema: 'temario', practicar: 'practicar', test: 'practicar', resultado: 'practicar', tarjetas: 'tarjetas', progreso: 'progreso', ajustes: 'ajustes' }[vista] || 'hoy';
+  const seccion = { hoy: 'hoy', temario: 'temario', tema: 'temario', practicar: 'practicar', practico: 'practicar', test: 'practicar', resultado: 'practicar', tarjetas: 'tarjetas', progreso: 'progreso', ajustes: 'ajustes', oposiciones: 'oposiciones' }[vista] || 'hoy';
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === seccion));
   actualizarBadge();
 }
@@ -1055,6 +1272,7 @@ document.addEventListener('keydown', (e) => {
   onKey?.(e);
 });
 
+await cargarOpo(S.opo());
 route();
 
 // Sincronización: sube los cambios poco después de cada respuesta y baja lo último al abrir la app,
@@ -1063,6 +1281,7 @@ S.onSave(() => Sync.programarSubida(S.get));
 async function sincronizarYRefrescar() {
   if (!Sync.usuario()) return;
   const res = await sincronizarAhora();
+  if (res === 'bajado' && S.opo() !== OPO.id) await cargarOpo(S.opo());
   // Si ha llegado progreso más reciente de otro dispositivo, repinta (salvo en mitad de un test).
   if (res === 'bajado' && !location.hash.startsWith('#/test')) route();
   else if (location.hash.startsWith('#/ajustes')) route();

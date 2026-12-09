@@ -1,10 +1,17 @@
 # OposApp
 
-App de estudio para las oposiciones de Mercy: **Cuerpo General Auxiliar de la Administración del Estado, ingreso libre** (Resolución de 24/11/2026, BOE 26/11/2026, Anexo I). Publicada en https://opos.servisdigital.com
+App de estudio para las oposiciones de Mercy. Publicada en https://opos.servisdigital.com
 
-Examen (ejercicio único, 110 min, cada fallo resta 1/3, los blancos no restan):
+Prepara **varias oposiciones**; se elige cuál en «Tus oposiciones» (`#/oposiciones`, o «Cambiar» en el menú). Cada una tiene su temario, sus tests, su fecha de examen y su progreso.
+
+**Auxiliar Administrativo del Estado**, ingreso libre (Resolución de 24/11/2026, BOE 26/11/2026, Anexo I). Ejercicio único, 110 min, cada fallo resta 1/3, los blancos no restan:
 - 1ª parte: 30 preguntas del Bloque I + 30 psicotécnicos. De 0 a 50 puntos; mínimo 25.
 - 2ª parte: 50 preguntas del Bloque II (Windows 11 y Microsoft 365). De 0 a 50 puntos; mínimo 25.
+
+**Oficial administrativo del Ayuntamiento de Fustiñana** (Navarra, nivel C, concurso-oposición; BON nº 231, 19/11/2026). Normativa vigente a 19/11/2026:
+- 1er ejercicio: test de 60 preguntas de los 16 temas del Anexo I; los fallos restan 1/3; mínimo 30 de 60.
+- 2º ejercicio: práctico (documentos administrativos o preguntas cortas), hasta 30 puntos; mínimo 15. La app tiene supuestos con solución modelo, revisión automática y autocorrección.
+
 Web estática, sin servidor ni dependencias: HTML, CSS y JavaScript. Se instala en el móvil desde el navegador («Añadir a pantalla de inicio») y funciona sin conexión.
 
 ## Probarla en local
@@ -30,8 +37,12 @@ El progreso se guarda en el navegador (`localStorage`) y, si ella entra con su e
 
 | Qué | Archivo |
 |---|---|
-| Lista de temas | `data/temario.js` |
-| Contenido de un tema (esquema, datos clave, preguntas) | `data/temas/tNN.js` |
+| Lista de oposiciones | `data/oposiciones.js` (AGE en `data/age.js`) |
+| Lista de temas (AGE) | `data/temario.js` |
+| Contenido de un tema AGE (esquema, datos clave, preguntas) | `data/temas/tNN.js` |
+| Temas, formato y simulacro de Fustiñana | `data/fustinana/index.js` |
+| Contenido de un tema de Fustiñana | `data/fustinana/temas/fNN.js` (`reutiliza`/`reutilizaClaves`: ids de preguntas y tarjetas AGE que también entran) |
+| Supuestos prácticos de Fustiñana | `data/fustinana/practico.js` |
 | Generador de psicotécnicos | `js/psico.js` |
 | Pantallas | `js/app.js` |
 | Progreso, repetición espaciada, nota | `js/store.js` |

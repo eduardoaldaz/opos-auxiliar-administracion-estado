@@ -152,6 +152,7 @@ body.focus main { padding-bottom: calc(110px + var(--safe-b)); }
 .card.flat { box-shadow: none; }
 .card.accent { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .card.accent .muted { color: inherit; opacity: .8; }
+.card.accent .btn:not(.primary) { color: var(--ink); }
 a.card { display: block; text-decoration: none; }
 a.card:active, button.card:active { transform: scale(.99); }
 
@@ -376,7 +377,8 @@ kbd { font: 600 .75rem var(--font); padding: 1px 6px; border: 1px solid var(--li
 .ctx{margin:4px 0}
 .tabla-wrap{overflow-x:auto;border:1px solid var(--line, #ddd);border-radius:10px}
 .tabla{border-collapse:collapse;font-size:.78rem;width:100%;min-width:520px}
-.tabla th,.tabla td{padding:5px 8px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line, #e5e5e5)}
+.tabla th,.tabla td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line, #e5e5e5)}
+.tabla-wrap .tabla th,.tabla-wrap .tabla td{white-space:nowrap}
 .tabla th{font-weight:600;background:color-mix(in srgb, currentColor 6%, transparent)}
 .tabla tr:last-child td{border-bottom:0}
 
@@ -399,3 +401,24 @@ body.auth main { max-width: none; padding: 0; }
 .login-alt { text-align: center; line-height: 1.9; }
 .login-alt a, .login-nota a { color: var(--accent); font-weight: 600; }
 .login-nota { text-align: center; }
+
+/* ---------- Varias oposiciones ---------- */
+.opo-chip { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); font-size: .85rem; color: var(--ink); text-decoration: none; }
+.opo-chip:hover { background: var(--accent-soft); }
+@media (min-width: 960px) { .opo-chip { display: none; } }
+.opo-switch { flex-direction: column; gap: 1px; margin: -4px 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); color: var(--ink); text-decoration: none; line-height: 1.25; }
+.opo-switch small { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.opo-switch b { font-size: .92rem; }
+.opo-switch .tiny { color: var(--accent); margin-top: 2px; }
+.opo-switch:hover, .opo-switch.on { background: var(--accent-soft); }
+
+/* ---------- Supuestos prácticos ---------- */
+textarea.input.redaccion { width: 100%; box-sizing: border-box; min-height: 340px; resize: vertical; font: 1rem/1.6 var(--font, inherit); padding: 14px 16px; white-space: pre-wrap; }
+.documento { border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 12px; padding: 18px 20px; background: var(--surface); font-size: .95rem; line-height: 1.6; }
+.documento p { margin: 0 0 .7em; }
+.documento .centro { text-align: center; }
+.documento .dcha { text-align: right; }
+.documento .firma { margin-top: 1.4em; }
+details.guia { border-top: 1px solid var(--line, rgba(127,127,127,.2)); padding: 10px 0; }
+details.guia summary { cursor: pointer; font-weight: 600; }
+details.guia[open] summary { margin-bottom: 8px; }
