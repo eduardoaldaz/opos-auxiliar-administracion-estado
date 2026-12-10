@@ -798,7 +798,7 @@ function tarjetaNube() {
     <section class="card stack-sm">
       <h2>Pon una contraseña nueva</h2>
       <p class="muted small">Has entrado como <b>${esc(u.email)}</b> con el enlace del email. Escribe la contraseña que usarás a partir de ahora.</p>
-      <div class="field"><label for="password">Contraseña nueva</label><input class="input" id="password" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
+      <div class="field"><label for="password">Contraseña nueva</label>${campoPassword('new-password', 'Mínimo 6 caracteres')}</div>
       <button class="btn sm" style="align-self:flex-start" data-act="nuevaPassword">Guardar contraseña</button>
     </section>`;
   if (u) return `
@@ -843,13 +843,13 @@ views.login = () => {
     <div class="login-card stack">
       <div class="login-head">
         <div class="login-brand">Opos<span>App</span></div>
-        <p class="muted small">Auxiliar Administrativo del Estado</p>
+        <p class="muted small">Tus oposiciones, siempre contigo</p>
       </div>
       <form class="stack-sm" novalidate>
         <h1>${olvido ? 'Recuperar contraseña' : crear ? 'Crear cuenta' : 'Iniciar sesión'}</h1>
         ${olvido ? '<p class="muted small">Escribe tu email y te mandaremos un enlace para poner una contraseña nueva.</p>' : ''}
         <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="username" inputmode="email" placeholder="tu@email.com"></div>
-        ${olvido ? '' : `<div class="field"><label for="password">Contraseña</label><input class="input" id="password" type="password" autocomplete="${crear ? 'new-password' : 'current-password'}" placeholder="${crear ? 'Mínimo 6 caracteres' : ''}"></div>`}
+        ${olvido ? '' : `<div class="field"><label for="password">Contraseña</label>${campoPassword(crear ? 'new-password' : 'current-password', crear ? 'Mínimo 6 caracteres' : '')}</div>`}
         <button type="submit" class="btn primary block" data-act="${olvido ? 'olvido' : crear ? 'registrar' : 'entrar'}">${olvido ? 'Enviarme el email' : crear ? 'Crear cuenta' : 'Entrar'}</button>
       </form>
       <div class="login-alt small">
@@ -861,6 +861,25 @@ views.login = () => {
     </div>
   </div>`;
 };
+
+// Campo de contraseña con botón para verla u ocultarla.
+const OJO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const OJO_NO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function campoPassword(autocomplete, placeholder) {
+  return `<div class="pw-wrap"><input class="input" id="password" type="password" autocomplete="${autocomplete}" placeholder="${esc(placeholder)}" autocapitalize="off" spellcheck="false"><button type="button" class="pw-ojo" data-ojo aria-label="Mostrar contraseña" aria-pressed="false">${OJO}</button></div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ojo]');
+  if (!b) return;
+  e.preventDefault();
+  const inp = b.parentElement.querySelector('input');
+  const ver = inp.type === 'password';
+  inp.type = ver ? 'text' : 'password';
+  b.innerHTML = ver ? OJO_NO : OJO;
+  b.setAttribute('aria-pressed', String(ver));
+  b.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña');
+  inp.focus({ preventScroll: true });
+});
 
 async function acceder(el, modo) {
   const email = document.getElementById('email').value.trim().toLowerCase();

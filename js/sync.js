@@ -79,6 +79,9 @@ const traducir = (m) => (
   : /password should be at least|weak/i.test(m) ? 'La contraseña debe tener al menos 6 caracteres'
   : /rate limit|too many/i.test(m) ? 'Demasiados intentos seguidos: espera un rato y vuelve a probar'
   : /valid email|invalid format/i.test(m) ? 'Escribe un email válido'
+  : /email not confirmed/i.test(m) ? 'Esta cuenta tiene el email sin confirmar: hay que confirmarlo en Supabase'
+  : /banned/i.test(m) ? 'Esta cuenta está bloqueada'
+  : /database error|unexpected_failure|500/i.test(m) ? 'Error del servidor al entrar: revisa la cuenta en Supabase'
   : m);
 
 async function conTraduccion(fn) {

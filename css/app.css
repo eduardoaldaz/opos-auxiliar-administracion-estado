@@ -422,3 +422,8 @@ textarea.input.redaccion { width: 100%; box-sizing: border-box; min-height: 340p
 details.guia { border-top: 1px solid var(--line, rgba(127,127,127,.2)); padding: 10px 0; }
 details.guia summary { cursor: pointer; font-weight: 600; }
 details.guia[open] summary { margin-bottom: 8px; }
+.pw-wrap { position: relative; }
+.pw-wrap .input { width: 100%; box-sizing: border-box; padding-right: 48px; }
+.pw-ojo { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; }
+.pw-ojo:hover, .pw-ojo[aria-pressed="true"] { color: var(--ink); }
+.pw-ojo:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
